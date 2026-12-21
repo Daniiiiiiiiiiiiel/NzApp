@@ -1,0 +1,589 @@
+/* ==========================================================
+   Calendario - 10 Regalos (Boceto 1)
+   Lazo elegante mejorado + Osito polar idéntico al peluche
+   ========================================================== */
+
+.view-calendar {
+    padding: 12px 14px calc(80px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+    position: relative;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+/* ---------- Cabecera Simple (según boceto 1) ---------- */
+
+.cal-top {
+    text-align: center;
+    padding: 4px 0 2px;
+}
+
+.cal-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text, #2d5068);
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+}
+
+.cal-phrase {
+    margin: 5px 0 0;
+    font-size: 14px;
+    color: var(--muted, #6a90a8);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+}
+
+.cal-phrase:hover {
+    color: var(--primary, #7cbfde);
+}
+
+/* ---------- Bento Grid de 10 Regalos (según boceto 1) ---------- */
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(88px, auto);
+    gap: 22px 12px;
+    position: relative;
+    padding: 12px 4px 26px;
+}
+
+/* Spans asimétricos para los 10 regalos */
+.cal-span-2col {
+    grid-column: span 2;
+}
+
+.cal-span-2row {
+    grid-row: span 2;
+}
+
+/* ==========================================================
+   TARJETA COMPLETA CON DISEÑO DE REGALO (Boceto 2)
+   ========================================================== */
+
+.cal-gift-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+    overflow: visible;
+}
+
+.cal-gift-card:hover {
+    transform: translateY(-3px);
+}
+
+.cal-gift-card:active {
+    transform: scale(0.95);
+}
+
+/* Cuerpo de la caja de regalo */
+.cal-box-body {
+    width: 100%;
+    height: 100%;
+    min-height: 82px;
+    background: #ffffff;
+    border: 2px solid #5a96b8;
+    border-radius: 14px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(90, 150, 184, 0.12);
+    overflow: hidden;
+}
+
+/* Variaciones suaves de color pastel */
+.cal-gift-card:nth-child(3n+1) .cal-box-body { background: #fffcf8; }
+.cal-gift-card:nth-child(3n+2) .cal-box-body { background: #fdfaf7; }
+.cal-gift-card:nth-child(3n) .cal-box-body   { background: #fbfdff; }
+
+/* Cintas cruzadas del regalo */
+.cal-ribbon-v {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    background: #ff8da9;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.cal-ribbon-h {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 8px;
+    background: #ff8da9;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* ---------- LAZO ELEGANTE MEJORADO (SVG) ---------- */
+
+.cal-ribbon-bow-wrap {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 22px;
+    pointer-events: none;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cal-ribbon-bow-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 1px 2px rgba(210, 60, 95, 0.25));
+}
+
+/* Número del día dentro del regalo */
+.cal-num-badge {
+    position: relative;
+    z-index: 2;
+    background: #ffffff;
+    border: 2px solid #5a96b8;
+    border-radius: 12px;
+    padding: 3px 9px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #2d5068;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(45, 80, 104, 0.15);
+}
+
+/* Regalos con imagen PNG (sin caja ni animalito) */
+.cal-gift-card .cal-box-body.has-gift-img {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0;
+    overflow: visible;
+}
+
+.cal-gift-card.is-today .cal-box-body.has-gift-img .cal-gift-img {
+    filter: drop-shadow(0 0 12px rgba(90, 150, 184, 0.55));
+}
+
+.cal-gift-img {
+    width: 100%;
+    height: 100%;
+    max-height: 148px;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(45, 80, 104, 0.16));
+}
+
+.cal-box-body.has-gift-img .cal-num-badge {
+    display: none;
+}
+
+/* Regalo pendiente por envolver */
+.cal-box-body.is-unwrapped {
+    border-style: dashed;
+    background: rgba(255, 255, 255, 0.72);
+}
+
+/* ---------- Gatito asomándose por arriba (Boceto 2) ---------- */
+
+.cal-cat-top {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 16px;
+    background: #ffffff;
+    border: 2px solid #5a96b8;
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.cal-cat-ear {
+    position: absolute;
+    top: -8px;
+    width: 8px;
+    height: 9px;
+    background: #ffffff;
+    border: 2px solid #5a96b8;
+    border-radius: 4px 4px 1px 1px;
+}
+
+.cal-cat-ear::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 1px;
+    width: 3px;
+    height: 4px;
+    background: #ffb8c9;
+    border-radius: 2px;
+}
+
+.cal-cat-ear.left {
+    left: 1px;
+    transform: rotate(-20deg);
+}
+
+.cal-cat-ear.right {
+    right: 1px;
+    transform: rotate(20deg);
+}
+
+.cal-cat-face {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.cal-cat-eye {
+    position: absolute;
+    top: 5px;
+    width: 3px;
+    height: 3px;
+    background: #2d5068;
+    border-radius: 50%;
+}
+
+.cal-cat-eye.left { left: 10px; }
+.cal-cat-eye.right { right: 10px; }
+
+.cal-cat-whiskers-left {
+    position: absolute;
+    top: 7px;
+    left: 3px;
+    width: 5px;
+    height: 1px;
+    background: #5a96b8;
+}
+
+.cal-cat-whiskers-right {
+    position: absolute;
+    top: 7px;
+    right: 3px;
+    width: 5px;
+    height: 1px;
+    background: #5a96b8;
+}
+
+/* Patitas en los lados (Boceto 2) */
+.cal-cat-paw {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 13px;
+    background: #ffffff;
+    border: 2px solid #5a96b8;
+    border-radius: 5px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.cal-cat-paw.left {
+    left: -5px;
+    border-right: 0;
+}
+
+.cal-cat-paw.right {
+    right: -5px;
+    border-left: 0;
+}
+
+/* Pies del gatito asomándose abajo (Boceto 2) */
+.cal-cat-feet {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 22px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.cal-cat-foot {
+    width: 12px;
+    height: 6px;
+    background: #ffffff;
+    border: 2px solid #5a96b8;
+    border-top: 0;
+    border-radius: 0 0 5px 5px;
+}
+
+/* ==========================================================
+   REGALO DEL DÍA (POR DESBLOQUEAR) - BRILLO SUAVE SIN LÍNEAS
+   ========================================================== */
+
+.cal-gift-card.is-today .cal-box-body {
+    border-color: #5aa7cb;
+    border-width: 2.2px;
+    box-shadow: 0 4px 16px rgba(100, 185, 225, 0.45), 0 0 14px rgba(255, 215, 120, 0.35);
+    animation: cal-soft-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes cal-soft-glow {
+    0%, 100% {
+        box-shadow: 0 4px 14px rgba(100, 185, 225, 0.35), 0 0 8px rgba(255, 215, 120, 0.25);
+    }
+    50% {
+        box-shadow: 0 6px 22px rgba(100, 185, 225, 0.55), 0 0 18px rgba(255, 215, 120, 0.5);
+    }
+}
+
+.cal-gift-card.is-today .cal-num-badge {
+    border-color: #5aa7cb;
+    color: #1a5c80;
+    box-shadow: 0 2px 8px rgba(90, 167, 203, 0.25);
+}
+
+/* Estado: ABIERTO */
+.cal-gift-card.is-opened .cal-box-body {
+    background: #f4faf6;
+    border-color: #48bb78;
+}
+
+.cal-gift-card.is-opened .cal-cat-top,
+.cal-gift-card.is-opened .cal-cat-paw,
+.cal-gift-card.is-opened .cal-cat-foot {
+    border-color: #48bb78;
+}
+
+.cal-gift-card.is-opened .cal-num-badge {
+    border-color: #48bb78;
+    color: #2e7d47;
+}
+
+.cal-opened-check-icon {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #48bb78;
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 9px;
+    font-weight: bold;
+    z-index: 4;
+}
+
+/* ==========================================================
+   MASCOTA OSITO POLAR (Idéntico a las fotos del peluche)
+   ========================================================== */
+
+.cal-mascot {
+    position: fixed;
+    bottom: -90px;
+    right: 14px;
+    z-index: 22;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cal-mascot:hover {
+    transform: translateY(-3px);
+}
+
+.cal-mascot:active {
+    transform: scale(0.92);
+}
+
+/* Bocadillo de diálogo con el mensaje */
+.cal-mascot-speech {
+    position: absolute;
+    bottom: 64px;
+    right: 4px;
+    background: #ffffff;
+    border: 2px solid #5a96b8;
+    padding: 7px 12px;
+    border-radius: 14px 14px 2px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #204056;
+    box-shadow: 0 4px 14px rgba(40, 90, 125, 0.18);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: cal-speech-anim 0.25s ease-out;
+}
+
+@keyframes cal-speech-anim {
+    0% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Contenedor del Osito Polar */
+.cal-mascot-bear-wrap {
+    width: 66px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 4px 10px rgba(45, 80, 104, 0.2));
+    animation: cal-bear-float 3s ease-in-out infinite;
+}
+
+@keyframes cal-bear-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+.cal-polar-bear-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* ---------- MODAL SIMPLE DE REGALO ---------- */
+
+.cal-overlay {
+    z-index: 60;
+    background: rgba(18, 38, 56, 0.4);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.cal-simple-modal {
+    position: relative;
+    width: 100%;
+    max-width: 330px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 22px 18px 18px;
+    box-shadow: 0 16px 36px rgba(35, 72, 95, 0.22);
+    border: 2px solid #5a96b8;
+}
+
+.cal-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #edf6fc;
+    color: #5a96b8;
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    line-height: 1;
+    border: 0;
+}
+
+.cal-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.cal-modal-day {
+    font-size: 22px;
+    font-weight: 800;
+    color: #2d5068;
+    margin: 0;
+}
+
+.cal-modal-gift-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #2d5068;
+    line-height: 1.35;
+}
+
+.cal-modal-gift-detail {
+    margin: 0;
+    font-size: 13.5px;
+    color: #4a6c82;
+    line-height: 1.45;
+    background: #f7fbfe;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #ddecfa;
+    width: 100%;
+}
+
+.cal-modal-mission-info {
+    margin: 0;
+    font-size: 13px;
+    color: #7b4b1a;
+    background: #fff8ef;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #fed7aa;
+    width: 100%;
+    text-align: left;
+}
+
+.cal-modal-btn {
+    width: 100%;
+    padding: 11px;
+    background: #5a96b8;
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 700;
+    border-radius: 12px;
+    border: 0;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background 0.15s ease;
+}
+
+.cal-modal-btn:hover {
+    background: #4684a6;
+}
+
+.cal-modal-btn:active {
+    transform: scale(0.98);
+}
+
+.cal-modal-btn-sub {
+    width: 100%;
+    padding: 9px;
+    background: #edf6fc;
+    color: #2d5068;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 0;
+    cursor: pointer;
+}
