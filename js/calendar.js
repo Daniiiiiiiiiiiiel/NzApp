@@ -49,9 +49,17 @@
         4: "assets/images/regalo4.png"
     };
 
+    var GIFT_OPEN_IMAGES = {
+        1: "assets/images/regalo1-open.png",
+        2: "assets/images/regalo2-open.png",
+        3: "assets/images/regalo3-open.png",
+        4: "assets/images/regalo4-open.png"
+    };
+
     var Calendar = {
         state: null,
         quoteIdx: 0,
+        tapCounts: {},
 
         init: function () {
             this.loadState();
@@ -140,7 +148,7 @@
                 if (isToday) card.classList.add("is-today");
                 if (isOpened) card.classList.add("is-opened");
 
-                var giftImgSrc = GIFT_IMAGES[d];
+                var giftImgSrc = (isOpened && GIFT_OPEN_IMAGES[d]) ? GIFT_OPEN_IMAGES[d] : GIFT_IMAGES[d];
 
                 // 4. Cuerpo de la caja de regalo
                 var boxBody = document.createElement("div");
@@ -162,14 +170,6 @@
                 numBadge.className = "cal-num-badge";
                 numBadge.textContent = d;
                 boxBody.appendChild(numBadge);
-
-                // Checkmark si está abierto
-                if (isOpened) {
-                    var chk = document.createElement("span");
-                    chk.className = "cal-opened-check-icon";
-                    chk.textContent = "✓";
-                    boxBody.appendChild(chk);
-                }
 
                 card.appendChild(boxBody);
 
@@ -284,30 +284,58 @@
             } else if (isToday) {
                 var missionDone = this.isMissionDone(day);
                 if (missionDone) {
-                    this.showUnwrapModal(day);
+                    this.handleTapOpen(day);
                 } else {
                     this.showMissionModal(day);
                 }
             } else if (day < curDay) {
-                this.showUnwrapModal(day);
+                this.handleTapOpen(day);
             } else {
                 this.showLockedModal(day);
             }
         },
 
+        handleTapOpen: function (day) {
+            var self = this;
+            var card = document.querySelector('.cal-gift-card[data-day="' + day + '"]');
+            this.tapCounts[day] = (this.tapCounts[day] || 0) + 1;
+
+            if (this.tapCounts[day] < 3) {
+                if (card) {
+                    card.classList.remove("is-tapping");
+                    void card.offsetWidth;
+                    card.classList.add("is-tapping");
+                    setTimeout(function () { card.classList.remove("is-tapping"); }, 320);
+                }
+                return;
+            }
+
+            delete this.tapCounts[day];
+            if (!this.isDayOpened(day)) {
+                this.state.opened.push(day);
+                this.saveState();
+            }
+            this.renderTop();
+            this.renderGrid();
+            var openedCard = document.querySelector('.cal-gift-card[data-day="' + day + '"]');
+            if (openedCard) {
+                openedCard.classList.add("is-opening");
+                setTimeout(function () { openedCard.classList.remove("is-opening"); }, 650);
+            }
+            this.showSpeech("¡Regalo del día " + day + " abierto! 🐻‍❄️✨");
+        },
+
         showOpenedModal: function (day) {
-            var gift = this.getGift(day);
             var modal = document.getElementById("cal-modal-body");
-            if (!modal) return;
+            var overlay = document.getElementById("cal-overlay");
+            if (!modal || !overlay) return;
 
-            modal.innerHTML =
-                '<h3 class="cal-modal-day">Día ' + day + '</h3>' +
-                '<p class="cal-modal-gift-name">' + gift.title + '</p>' +
-                '<p class="cal-modal-gift-detail">' + gift.desc + '</p>' +
-                '<button type="button" class="cal-modal-btn" id="cal-modal-ok">Cerrar</button>';
+            var openImg = GIFT_OPEN_IMAGES[day] || GIFT_IMAGES[day];
+            if (!openImg) return;
 
+            modal.innerHTML = '<img class="cal-lightbox-img" src="' + openImg + '" alt="Regalo del día ' + day + '">';
+            overlay.classList.add("is-lightbox");
             this.openModal();
-            document.getElementById("cal-modal-ok").addEventListener("click", this.closeModal.bind(this));
         },
 
         showUnwrapModal: function (day) {
@@ -340,6 +368,13 @@
                     self.closeModal();
                     self.renderTop();
                     self.renderGrid();
+                    var openedCard = document.querySelector('.cal-gift-card[data-day="' + day + '"]');
+                    if (openedCard) {
+                        openedCard.classList.add("is-opening");
+                        setTimeout(function () {
+                            openedCard.classList.remove("is-opening");
+                        }, 650);
+                    }
                     self.showSpeech("¡Regalo del día " + day + " abierto! 🐻‍❄️✨");
                 });
             });
@@ -399,7 +434,10 @@
 
         closeModal: function () {
             var overlay = document.getElementById("cal-overlay");
-            if (overlay) overlay.hidden = true;
+            if (overlay) {
+                overlay.hidden = true;
+                overlay.classList.remove("is-lightbox");
+            }
         },
 
         showSpeech: function (text) {

@@ -174,7 +174,39 @@
     box-shadow: 0 2px 6px rgba(45, 80, 104, 0.15);
 }
 
-/* Regalos con imagen PNG (sin caja ni animalito) */
+/* Regalo ya abierto */
+.cal-gift-card.is-opened .cal-gift-img {
+    transition: filter 0.4s ease;
+}
+
+.cal-gift-card.is-opened .cal-box-body.is-unwrapped {
+    filter: grayscale(1) opacity(0.55);
+}
+
+/* Animación de toque (1 y 2) */
+@keyframes calGiftTap {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.08) rotate(-5deg); }
+    65% { transform: scale(1.06) rotate(4deg); }
+    100% { transform: scale(1); }
+}
+
+.cal-gift-card.is-tapping {
+    animation: calGiftTap 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Animación al abrir un regalo */
+@keyframes calGiftOpen {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.12) rotate(-4deg); }
+    50% { transform: scale(1.15) rotate(4deg); }
+    75% { transform: scale(1.06) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+.cal-gift-card.is-opening {
+    animation: calGiftOpen 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .cal-gift-card .cal-box-body.has-gift-img {
     background: transparent !important;
     border: none !important;
@@ -516,56 +548,113 @@
 }
 
 .cal-modal-day {
-    font-size: 22px;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eef6fb;
+    font-size: 12px;
     font-weight: 800;
-    color: #2d5068;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #4a89ad;
     margin: 0;
+}
+
+.cal-modal-gift-img {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    margin: 4px auto 6px;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(45, 80, 104, 0.16));
+}
+
+/* Lightbox solo PNG en grande con fondo borroso */
+#cal-overlay.is-lightbox {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: transparent;
+}
+
+#cal-overlay.is-lightbox .cal-simple-modal {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+#cal-overlay.is-lightbox .cal-close-btn {
+    display: none !important;
+}
+
+@keyframes calLightboxIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.55) rotate(0deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(5deg);
+    }
+}
+
+.cal-lightbox-img {
+    width: min(76vw, 310px);
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    filter: drop-shadow(0 16px 32px rgba(32, 62, 82, 0.22));
+    transform: rotate(5deg);
+    animation: calLightboxIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .cal-modal-gift-name {
     margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: #2d5068;
-    line-height: 1.35;
+    font-size: 19px;
+    font-weight: 800;
+    color: #244358;
+    line-height: 1.25;
 }
 
 .cal-modal-gift-detail {
     margin: 0;
-    font-size: 13.5px;
-    color: #4a6c82;
-    line-height: 1.45;
-    background: #f7fbfe;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px solid #ddecfa;
+    font-size: 14px;
+    color: #557387;
+    line-height: 1.55;
+    background: transparent;
+    padding: 4px 4px 8px;
+    border: none;
     width: 100%;
 }
 
 .cal-modal-mission-info {
     margin: 0;
-    font-size: 13px;
-    color: #7b4b1a;
-    background: #fff8ef;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid #fed7aa;
+    font-size: 13.5px;
+    color: #3d6077;
+    background: #f4f9fc;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(90, 150, 184, 0.18);
     width: 100%;
     text-align: left;
+    line-height: 1.5;
 }
 
 .cal-modal-btn {
     width: 100%;
-    padding: 11px;
+    padding: 12px 18px;
     background: #5a96b8;
     color: #ffffff;
     font-size: 14.5px;
     font-weight: 700;
-    border-radius: 12px;
+    border-radius: 999px;
     border: 0;
     cursor: pointer;
     margin-top: 4px;
-    transition: background 0.15s ease;
+    box-shadow: 0 6px 16px rgba(90, 150, 184, 0.25);
+    transition: background 0.15s ease, transform 0.15s ease;
 }
 
 .cal-modal-btn:hover {
@@ -573,14 +662,16 @@
 }
 
 .cal-modal-btn:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
 }
 
 .cal-modal-btn-sub {
     width: 100%;
-    padding: 9px;
-    background: #edf6fc;
-    color: #2d5068;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(90, 150, 184, 0.22);
+    background: #f5fafd;
+    color: #4a89ad;
     font-size: 13px;
     font-weight: 600;
     border-radius: 10px;
