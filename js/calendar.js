@@ -106,9 +106,9 @@
         },
 
         renderTop: function () {
-            var curDay = this.state.currentDay || 4;
+            var curDay = Math.min(5, Math.max(1, this.state.currentDay || 4));
             var titleEl = document.getElementById("cal-day-title");
-            if (titleEl) titleEl.textContent = "¡DAY " + curDay + "!";
+            if (titleEl) titleEl.textContent = "Día " + curDay + " de 5";
 
             this.updateQuote();
         },
@@ -116,8 +116,19 @@
         updateQuote: function () {
             var qEl = document.getElementById("cal-phrase");
             if (!qEl) return;
-            var quotes = (this.state.quotes && this.state.quotes.length) ? this.state.quotes : DEFAULT_QUOTES;
-            qEl.textContent = quotes[this.quoteIdx % quotes.length];
+            var curDay = Math.min(5, Math.max(1, this.state.currentDay || 4));
+            var pendingDay = null;
+            for (var d = 1; d <= curDay; d++) {
+                if (!this.isDayOpened(d)) {
+                    pendingDay = d;
+                    break;
+                }
+            }
+            if (pendingDay !== null) {
+                qEl.textContent = "Regalo " + pendingDay + " a la espera de ser abierto 🎁";
+            } else {
+                qEl.textContent = "¡Todos los regalos están abiertos! ✨";
+            }
         },
 
         nextQuote: function () {
@@ -265,10 +276,9 @@
                 '</svg>';
 
             // Mensaje que dice Barto
-            var curDay = this.state.currentDay || 4;
             var speech = document.getElementById("cal-mascot-speech");
             if (speech) {
-                speech.textContent = "Barto: El día " + curDay + " tiene un regalo esperando";
+                speech.textContent = "¡Hola! Soy Barto, tu osito polar 🐻‍❄️🤍";
                 speech.hidden = false;
             }
         },
@@ -322,7 +332,8 @@
                 openedCard.classList.add("is-opening");
                 setTimeout(function () { openedCard.classList.remove("is-opening"); }, 650);
             }
-            this.showSpeech("¡Regalo del día " + day + " abierto! 🐻‍❄️✨");
+            this.showSpeech("¡Qué bonito momento! 🐻‍❄️✨");
+            this.showOpenedModal(day);
         },
 
         showOpenedModal: function (day) {
@@ -480,32 +491,16 @@
             if (mascot) {
                 mascot.title = "¡Hola! Soy Barto 🐻‍❄️";
                 mascot.addEventListener("click", function () {
-                    var curDay = self.state.currentDay || 4;
                     var msgs = [
-                        "Barto: El día " + curDay + " tiene un regalo esperando 🐾",
                         "¡Hola! Me llamo Bartolomeo, pero dime Barto 🐻‍❄️🤍",
                         "Barto dice: ¡Eres la persona más especial del mundo! ❄️",
-                        "¡Un abrazo pachoncito y suavecito de Barto para ti! 💕"
+                        "¡Un abrazo pachoncito y suavecito de Barto para ti! 💕",
+                        "Cada día contigo es más bonito 🐾"
                     ];
                     self.showSpeech(msgs[Math.floor(Math.random() * msgs.length)]);
                 });
             }
 
-            // Tocar el título para avanzar de día para pruebas
-            var titleEl = document.getElementById("cal-day-title");
-            if (titleEl) {
-                titleEl.style.cursor = "pointer";
-                titleEl.title = "Toca para avanzar de día (prueba)";
-                titleEl.addEventListener("click", function () {
-                    var next = ((self.state.currentDay || 4) % 10) + 1;
-                    self.state.currentDay = next;
-                    if (!self.state.missions.includes(next)) self.state.missions.push(next);
-                    self.saveState();
-                    self.renderTop();
-                    self.renderGrid();
-                    self.showSpeech("Barto: El día " + next + " tiene un regalo esperando 🐾");
-                });
-            }
         },
 
         isDayOpened: function (day) {
