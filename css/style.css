@@ -651,34 +651,22 @@ input:focus-visible {
         color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* SecciÃ³n activa: cÃ­rculo elevado, separado de la barra con un "recorte" */
+/* Sección activa: icono elevado con icono-nav.png de fondo */
 .nav-btn[aria-current="page"] .nav-icon {
-    transform: translateY(-24px);
-    background: var(--primary);
-    color: #fff;
-    box-shadow: 0 0 0 7px var(--bg), 0 8px 14px rgba(100, 185, 225, 0.35);
+    width: 58px;
+    height: 58px;
+    padding-top: 12px;
+    border-radius: 0;
+    transform: translateY(-22px);
+    background: url('../assets/images/icono-nav.png') center / contain no-repeat !important;
+    color: #5a96b8;
+    box-shadow: none !important;
+    filter: drop-shadow(0 6px 12px rgba(45, 80, 104, 0.2));
 }
 
-/* Orejitas de conejo: dos Ã³valos sÃ³lidos, del mismo color que el cÃ­rculo */
 .nav-btn[aria-current="page"] .nav-icon::before,
 .nav-btn[aria-current="page"] .nav-icon::after {
-    content: "";
-    position: absolute;
-    top: -12px;
-    width: 9px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--primary);
-}
-
-.nav-btn[aria-current="page"] .nav-icon::before {
-    left: 10px;
-    transform: rotate(-10deg);
-}
-
-.nav-btn[aria-current="page"] .nav-icon::after {
-    right: 10px;
-    transform: rotate(10deg);
+    content: none;
 }
 
 /* ---------- Accesibilidad ---------- */

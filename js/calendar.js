@@ -46,14 +46,16 @@
         1: "assets/images/regalo1.png",
         2: "assets/images/regalo2.png",
         3: "assets/images/regalo3.png",
-        4: "assets/images/regalo4.png"
+        4: "assets/images/regalo4.png",
+        5: "assets/images/regalo5.png"
     };
 
     var GIFT_OPEN_IMAGES = {
         1: "assets/images/regalo1-open.png",
         2: "assets/images/regalo2-open.png",
         3: "assets/images/regalo3-open.png",
-        4: "assets/images/regalo4-open.png"
+        4: "assets/images/regalo4-open.png",
+        5: "assets/images/regalo5-open.png"
     };
 
     var Calendar = {
@@ -97,6 +99,8 @@
                 };
                 this.saveState();
             }
+            // En modo prueba siempre empieza en el día 1
+            this.state.currentDay = 1;
         },
 
         saveState: function () {
@@ -142,7 +146,18 @@
             if (!grid) return;
             grid.innerHTML = "";
 
-            var curDay = this.state.currentDay || 4;
+            var curDay = Math.min(5, Math.max(1, this.state.currentDay || 1));
+
+            // Camino punteado SVG conectando los 5 regalos (1 -> 2 -> 3 -> 4 -> 5)
+            var pathSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            pathSvg.setAttribute("class", "cal-path-svg");
+            pathSvg.setAttribute("viewBox", "0 0 320 420");
+            pathSvg.setAttribute("preserveAspectRatio", "none");
+            pathSvg.setAttribute("aria-hidden", "true");
+            pathSvg.innerHTML =
+                '<path d="M 80 65 Q 160 55 240 75 Q 275 145 160 205 Q 45 250 65 340 Q 130 375 235 350" ' +
+                'fill="none" stroke="rgba(90, 150, 184, 0.35)" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>';
+            grid.appendChild(pathSvg);
 
             for (var d = 1; d <= 5; d++) {
                 var card = document.createElement("article");
@@ -183,6 +198,21 @@
                 boxBody.appendChild(numBadge);
 
                 card.appendChild(boxBody);
+
+                if (isToday && !isOpened) {
+                    var tapHint = document.createElement("span");
+                    tapHint.className = "cal-tap-hint";
+                    tapHint.textContent = "¡Toca para abrir! 👆";
+                    card.appendChild(tapHint);
+                }
+
+                if (d > curDay) {
+                    card.classList.add("is-locked");
+                    var lockBadge = document.createElement("span");
+                    lockBadge.className = "cal-lock-badge";
+                    lockBadge.textContent = "🔒";
+                    card.appendChild(lockBadge);
+                }
 
                 // Click handler
                 (function (self, dayNum) {
@@ -285,20 +315,12 @@
 
         /* ---------- Interacciones de tarjetas ---------- */
         onCardClick: function (day) {
-            var curDay = this.state.currentDay || 4;
+            var curDay = Math.min(5, Math.max(1, this.state.currentDay || 1));
             var isOpened = this.isDayOpened(day);
-            var isToday = (day === curDay);
 
             if (isOpened) {
                 this.showOpenedModal(day);
-            } else if (isToday) {
-                var missionDone = this.isMissionDone(day);
-                if (missionDone) {
-                    this.handleTapOpen(day);
-                } else {
-                    this.showMissionModal(day);
-                }
-            } else if (day < curDay) {
+            } else if (day <= curDay) {
                 this.handleTapOpen(day);
             } else {
                 this.showLockedModal(day);
@@ -344,9 +366,21 @@
             var openImg = GIFT_OPEN_IMAGES[day] || GIFT_IMAGES[day];
             if (!openImg) return;
 
-            modal.innerHTML = '<img class="cal-lightbox-img" src="' + openImg + '" alt="Regalo del día ' + day + '">';
+            var self = this;
+            modal.innerHTML =
+                '<img class="cal-lightbox-img" src="' + openImg + '" alt="Regalo del día ' + day + '">' +
+                '<button type="button" class="cal-lightbox-rewrap" id="cal-rewrap-btn">Volver a envolver (prueba)</button>';
             overlay.classList.add("is-lightbox");
             this.openModal();
+
+            document.getElementById("cal-rewrap-btn").addEventListener("click", function (e) {
+                e.stopPropagation();
+                self.state.opened = (self.state.opened || []).filter(function (d) { return d !== day; });
+                self.saveState();
+                self.closeModal();
+                self.renderTop();
+                self.renderGrid();
+            });
         },
 
         showUnwrapModal: function (day) {
@@ -426,7 +460,18 @@
             var modal = document.getElementById("cal-modal-body");
             if (!modal) return;
 
-            var curDay = this.state.currentDay || 4;
+            var curDay = Math.min(5, Math.max(1, this.state.currentDay || 1));
+
+            // Camino punteado SVG conectando los 5 regalos (1 -> 2 -> 3 -> 4 -> 5)
+            var pathSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            pathSvg.setAttribute("class", "cal-path-svg");
+            pathSvg.setAttribute("viewBox", "0 0 320 420");
+            pathSvg.setAttribute("preserveAspectRatio", "none");
+            pathSvg.setAttribute("aria-hidden", "true");
+            pathSvg.innerHTML =
+                '<path d="M 80 65 Q 160 55 240 75 Q 275 145 160 205 Q 45 250 65 340 Q 130 375 235 350" ' +
+                'fill="none" stroke="rgba(90, 150, 184, 0.35)" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>';
+            grid.appendChild(pathSvg);
             var diff = day - curDay;
 
             modal.innerHTML =

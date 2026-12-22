@@ -809,7 +809,7 @@ const Writing = {
         var el = $("book-sections");
         if (!el || !book) return;
 
-        var palette = await extractPastelPalette(book.cover, book.color);
+        var palette = await extractPastelPalette(book.color ? null : book.cover, book.color);
         if (this.sectionsBook && this.sectionsBook.id === book.id) {
             el.style.setProperty("--bsec-primary", palette.primary);
             el.style.setProperty("--bsec-secondary", palette.secondary);
@@ -1115,7 +1115,6 @@ const Writing = {
             var body = el("div", "draft-section-body");
             var area = el("textarea");
             area.value = text;
-            area.placeholder = def.placeholder;
             area.setAttribute("aria-label", def.label);
             area.addEventListener("input", function () {
                 if (section) section.text = area.value;
@@ -1162,9 +1161,7 @@ const Writing = {
             var stamp = el("div", "char-empty-stamp");
             stamp.innerHTML = '<svg viewBox="0 0 48 48" class="char-empty-svg" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="24" cy="18" r="9"/><path d="M8 40c0-8.8 7.2-16 16-16s16 7.2 16 16"/><path d="M34 10l6 6M40 10l-6 6" stroke-width="2"/></svg>';
             empty.append(stamp);
-            empty.append(el("h5", "char-empty-title", "Tu elenco está esperando cobrar vida"));
-            empty.append(el("p", "char-empty-text", "Diseña fichas de personajes con retratos, rasgos únicos, sellos heráldicos y firmas para acompañar tu libro."));
-            var createFirstBtn = el("button", "char-empty-create-btn", "Crear primer personaje");
+            var createFirstBtn = el("button", "char-empty-create-btn", "Crear personaje");
             createFirstBtn.type = "button";
             createFirstBtn.addEventListener("click", function () { self.openCharacterDetail(null, book); });
             empty.append(createFirstBtn);
@@ -1205,14 +1202,16 @@ const Writing = {
             return acc + p.blocks.reduce(function (a, b) { return a + (b.text.split(/\s+/).filter(Boolean).length); }, 0);
         }, 0);
 
-        var firstText = "";
+        var allTexts = [];
         for (var pIdx = 0; pIdx < pages.length; pIdx++) {
             for (var bIdx = 0; bIdx < pages[pIdx].blocks.length; bIdx++) {
                 var t = pages[pIdx].blocks[bIdx].text.trim();
-                if (t) { firstText = t; break; }
+                if (t) allTexts.push(t);
             }
-            if (firstText) break;
         }
+        var fullText = allTexts.join(" ");
+        var words = fullText.split(/\s+/).filter(Boolean);
+        var lastText = words.length > 100 ? "… " + words.slice(-100).join(" ") : fullText;
 
         var wrap = el("div", "prologue-folio-showcase");
 
@@ -1228,15 +1227,12 @@ const Writing = {
 
         /* Vista previa del prólogo */
         var excerptPlate = el("div", "prologue-excerpt-plate");
-        if (hasContent && firstText) {
-            var excerptBody = el("p", "prologue-excerpt-text", firstText);
+        if (hasContent && lastText) {
+            var excerptBody = el("p", "prologue-excerpt-text", lastText);
             excerptPlate.append(excerptBody);
         } else {
             var emptyPlate = el("div", "prologue-empty-notice");
-            emptyPlate.append(
-                el("p", "prologue-quote", "Toda gran historia merece una antesala inolvidable."),
-                el("p", "prologue-hint", "El prólogo es opcional, puedes empezar cuando quieras.")
-            );
+            emptyPlate.innerHTML = '<svg viewBox="0 0 48 48" class="char-empty-svg" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 10h24v28H12z"/><path d="M18 18h12M18 24h12M18 30h8"/></svg>';
             excerptPlate.append(emptyPlate);
         }
 
