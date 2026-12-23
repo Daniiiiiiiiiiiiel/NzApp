@@ -1,0 +1,30 @@
+/* Estilo común de los juegos (mismos colores y letra que la app) */
+@font-face {
+    font-family: 'Baby Cute';
+    src: url('../assets/fonts/Baby Cute PERSONAL USE ONLY!.ttf') format('truetype');
+    font-display: swap;
+    unicode-range: U+0020, U+0041-005A, U+0061-007A;
+}
+:root {
+    --bg: #edf6fc; --surface: #fff; --sky: #cce9f7; --primary: #7cbfde; --text: #2d5068; --muted: #5f8199;
+    --peach: #ffc899; --rose: #ffb6c3; --shadow: 0 6px 18px rgba(100, 185, 225, 0.18);
+    --title: 'Baby Cute', ui-rounded, system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #5a96b8; outline-offset: 2px; }
+h1, h2 { font-family: var(--title); font-weight: 400; }
+.pill { background: var(--surface); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; box-shadow: var(--shadow); }
+#marcador:empty { display: none; }
+.btn { display: block; width: 100%; padding: 13px; border-radius: 999px; background: var(--primary); color: #12344a; font-weight: 800; }
+.btn.alt { background: #e3f0f8; }
+.win { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(45, 80, 104, 0.45); }
+.win > div { width: 100%; max-width: 320px; background: var(--surface); border-radius: 28px; padding: 22px; text-align: center; display: flex; flex-direction: column; gap: 10px; animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.win img { width: 130px; height: 130px; object-fit: contain; margin: 0 auto; }
+.win h2 { font-size: 24px; }
+.win p { line-height: 1.45; color: var(--muted); }
+@keyframes pop { from { transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01s !important; transition: none !important; } }

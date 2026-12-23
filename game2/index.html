@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Regalo clicker</title>
+<link rel="stylesheet" href="../minijuegos/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <button class="pill" id="btnSalir" type="button">✕ Salir</button>
+    <div class="vida">
+      <span>Vida restante</span>
+      <strong id="vida">3.000.000</strong>
+      <div class="barra"><i id="barra"></i></div>
+    </div>
+    <button class="pill redondo" id="btnInfo" type="button" aria-label="Cómo jugar">!</button>
+  </header>
+
+  <section id="escena">
+    <div class="pill monedas"><i class="moneda"></i><b id="monedas">0</b></div>
+    <small id="ritmo"></small>
+    <div id="zona">
+      <div class="halo" aria-hidden="true"></div>
+      <button id="regalo" type="button" aria-label="Golpear el regalo"><img src="../assets/images/regalo2.webp" alt="" draggable="false"></button>
+    </div>
+    <span id="combo" class="combo">Combo x1,0</span>
+    <button id="dorado" type="button" hidden aria-label="Bono dorado">★</button>
+  </section>
+
+  <section id="panel">
+    <button id="asa" type="button" aria-expanded="false"><span class="flecha">▲</span> Mejoras <span id="disponibles" class="globo" hidden></span></button>
+    <div id="cantidades" role="group" aria-label="Cantidad a comprar">
+      <button type="button" data-k="1" class="activo">x1</button><button type="button" data-k="10">x10</button><button type="button" data-k="max">Máx</button>
+    </div>
+    <ul id="lista"></ul>
+  </section>
+
+  <nav><button id="btnMisiones" type="button">Misiones <span id="listas" class="globo" hidden></span> ›</button></nav>
+
+  <aside id="misiones" aria-label="Misiones" inert>
+    <div class="cab"><h2>Misiones</h2><button class="pill" id="cerrarMisiones" type="button">Volver</button></div>
+    <ul id="listaMisiones"></ul>
+  </aside>
+
+  <div id="capa" hidden><div class="ventana" role="dialog" aria-modal="true" aria-labelledby="vTitulo">
+    <h2 id="vTitulo"></h2><div id="vCuerpo"></div><div id="vBotones"></div>
+  </div></div>
+  <div id="efectos" aria-hidden="true"></div>
+</main>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

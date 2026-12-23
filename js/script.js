@@ -169,7 +169,6 @@ const Player = {
     sdk: null,
     deviceId: null,
     ready: false,
-    advancing: false,
 
     init() {
         if (this.sdk || !readStorage(AUTH_KEY)) return;
@@ -236,10 +235,8 @@ const Player = {
             playerState.track_window &&
             playerState.track_window.previous_tracks &&
             playerState.track_window.previous_tracks.some((track) => track.id === current.id);
-        if (finished && !this.advancing) {
-            this.advancing = true;
-            setTimeout(() => (this.advancing = false), 2000);
-            playNext();
+        if (finished) {
+            autoAdvance();
         }
     },
 
@@ -290,7 +287,10 @@ function startSong(song) {
     state.lastSyncTime = Date.now();
     startPlaybackTicker();
     updatePlayButton();
-    Player.play(song).then((ok) => {
+    Player.play(song).catch(() => {
+        toast("Sin conexión con Spotify.");
+        return false;
+    }).then((ok) => {
         if (!ok) {
             state.isPlaying = false;
             stopPlaybackTicker();
@@ -361,7 +361,7 @@ function startPlaybackTicker() {
             state.position = 0;
             state.lastSyncPosition = 0;
             state.lastSyncTime = Date.now();
-            playNext();
+            autoAdvance();
             return;
         }
         if (typeof SongDetail !== "undefined" && SongDetail.isOpen) SongDetail.updateProgress();
@@ -376,6 +376,14 @@ function stopPlaybackTicker() {
         state.position = Math.min(state.duration || 180000, (state.lastSyncPosition || 0) + elapsed);
     }
     state.lastSyncTime = null;
+}
+
+let lastAdvance = 0;
+/* El cronómetro y Spotify avisan a la vez que terminó: avanzar una sola vez */
+function autoAdvance() {
+    if (Date.now() - lastAdvance < 3000) return;
+    lastAdvance = Date.now();
+    playNext();
 }
 
 /* Lo que suena después: primero la fila; si está vacía, la siguiente favorita */
@@ -1090,14 +1098,20 @@ function showView() {
     $("view-home").hidden = !onHome || searching;
     $("view-search").hidden = !searching;
     $("view-writing").hidden = !onWriting;
+    const onJuegos = state.section === "juegos";
     if ($("view-calendar")) $("view-calendar").hidden = !onCalendar;
-    $("view-soon").hidden = onHome || onWriting || onCalendar;
+    if ($("view-juegos")) $("view-juegos").hidden = !onJuegos;
+    $("view-soon").hidden = onHome || onWriting || onCalendar || onJuegos;
     $("search-form").hidden = !(onHome || onWriting);
     $("add-book-btn").hidden = !onWriting;
     $("home-login").hidden = !!readStorage(AUTH_KEY);
     $("mood").hidden = !onHome;
 
     if (searching) scheduleSearch();
+    else {
+        clearTimeout(searchTimer); // no buscar con el texto ya borrado
+        searchRequest++;
+    }
     $("main").scrollTop = 0;
 }
 
@@ -1132,6 +1146,11 @@ function goTo(section) {
 
     updateHeaderColor();
     showView();
+    if (window.Games) {
+        if (section === "juegos") window.Games.enter();
+        else if (previous === "juegos") window.Games.leave();
+    }
+
     if (typeof MiniPlayer !== "undefined") MiniPlayer.update(currentSong());
 }
 window.goTo = goTo;
@@ -1510,8 +1529,7 @@ const MiniPlayer = {
             origLeft = rect.left;
             origTop = rect.top;
 
-            try { el.setPointerCapture(e.pointerId); } catch (_) {}
-            el.classList.add("dragging");
+
         });
 
         el.addEventListener("pointermove", (e) => {
@@ -1519,8 +1537,10 @@ const MiniPlayer = {
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
 
-            if (Math.hypot(dx, dy) > 6) {
+            if (!hasMoved && Math.hypot(dx, dy) > 6) {
                 hasMoved = true;
+                try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                el.classList.add("dragging");
                 if (trashEl) trashEl.classList.add("active");
             }
 
@@ -1665,4 +1685,4 @@ handleAuthRedirect().then((problem) => {
     }
     showView(); // actualiza el aviso de conexión
     Player.init();
-});
+});

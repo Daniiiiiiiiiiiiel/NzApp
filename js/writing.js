@@ -1120,7 +1120,7 @@ const Writing = {
                 if (section) section.text = area.value;
                 wc.textContent = self._countWords(area.value) + " pal.";
                 var curTotal = book.draft.sections.reduce(function (acc, s) { return acc + self._countWords(s.text); }, 0);
-                totalBadge.textContent = curTotal + " pal. en total";
+                totalBadge.textContent = curTotal + " pal.";
                 autosize(area);
                 self.scheduleSave();
             });
@@ -1264,7 +1264,7 @@ const Writing = {
         this.charDraft = ch
             ? {
                 id: ch.id, name: ch.name, role: ch.role, birth: ch.birth || "",
-                traits: ch.traits.map(function (t) { return { id: t.id, text: t.text }; }),
+                traits: (ch.traits || []).map(function (t) { return { id: t.id, text: t.text }; }),
                 sketch: ch.sketch || "", accent: col.accent, paper: col.paper,
                 emblem: ch.emblem || "bow", emblemImg: ch.emblemImg || "", sigStyle: ch.sigStyle || "0", sigImg: ch.sigImg || ""
             }
@@ -1635,7 +1635,9 @@ const Writing = {
             if (this.recentColors.length) {
                 if (emptyRecent) emptyRecent.hidden = true;
                 this.recentColors.forEach(function (hex) {
-                    var btn = el("button", "scolor", "", { "data-color": hex, "aria-label": "Reciente " + hex });
+                    var btn = el("button", "scolor");
+                    btn.type = "button";
+                    btn.setAttribute("aria-label", "Reciente " + hex);
                     btn.style.setProperty("--c", hex);
                     if (hex.toLowerCase() === self.sketchColor.toLowerCase()) btn.classList.add("active");
                     btn.addEventListener("click", function () { self.selectSketchColor(hex); });
@@ -1649,7 +1651,9 @@ const Writing = {
         if (preCont) {
             preCont.replaceChildren();
             this.sketchPresets.forEach(function (hex) {
-                var btn = el("button", "scolor", "", { "data-color": hex, "aria-label": "Color " + hex });
+                var btn = el("button", "scolor");
+                btn.type = "button";
+                btn.setAttribute("aria-label", "Color " + hex);
                 btn.style.setProperty("--c", hex);
                 if (hex === "#ffffff") {
                     btn.style.outline = "1.5px solid rgba(255,255,255,0.45)";
@@ -2280,8 +2284,19 @@ const Writing = {
        ══════════════════════════════════════════════════════════ */
     exportPDF: async function (book) {
         if (!window.jspdf) {
-            toast("La libreria de PDF aun se esta cargando. Intenta en un momento.");
-            return;
+            toast("Preparando el PDF...");
+            try {
+                await new Promise(function (ok, fail) {
+                    var tag = document.createElement("script");
+                    tag.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+                    tag.onload = ok;
+                    tag.onerror = function () { tag.remove(); fail(); };
+                    document.head.append(tag);
+                });
+            } catch (e) {
+                toast("Para exportar a PDF necesitas conexion a internet.");
+                return;
+            }
         }
         toast("Generando libro en PDF...");
         await new Promise(function (r) { setTimeout(r, 60); });
@@ -2440,53 +2455,49 @@ const Writing = {
     },
 
     _renderContentPDFPage: function (doc, page, num, W, H, mL, mR, mT, mB, cW) {
-        doc.setFillColor(255, 254, 250);
-        doc.rect(0, 0, W, H, "F");
-
+        var paint = function () {
+            doc.setFillColor(255, 254, 250);
+            doc.rect(0, 0, W, H, "F");
+        };
+        var footer = function () {
+            doc.setFont("times", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(140, 155, 165);
+            doc.text(String(num), W / 2, H - 12, { align: "center" });
+        };
+        var styles = {
+            title: { font: "bold", size: 16, color: [30, 42, 54], line: 7, before: 4, after: 6, center: true },
+            subtitle: { font: "italic", size: 11.5, color: [59, 111, 143], line: 5.2, before: 0, after: 4 },
+            paragraph: { font: "normal", size: 10.5, color: [35, 45, 55], line: 5.1, before: 0, after: 3.5 }
+        };
         var y = mT;
-        if (page && Array.isArray(page.blocks)) {
-            page.blocks.forEach(function (block) {
-                if (!block || !block.text || !block.text.trim()) return;
-                var lines, lineH;
-                if (block.type === "title") {
-                    doc.setFont("times", "bold");
-                    doc.setFontSize(16);
-                    doc.setTextColor(30, 42, 54);
-                    lines = doc.splitTextToSize(block.text, cW);
-                    lineH = 7;
-                    if (y + lines.length * lineH > H - mB - 10) return;
-                    y += 4;
-                    doc.text(lines, W / 2, y, { align: "center" });
-                    y += lines.length * lineH + 6;
-                } else if (block.type === "subtitle") {
-                    doc.setFont("times", "italic");
-                    doc.setFontSize(11.5);
-                    doc.setTextColor(59, 111, 143);
-                    lines = doc.splitTextToSize(block.text, cW);
-                    lineH = 5.2;
-                    if (y + lines.length * lineH > H - mB - 10) return;
-                    doc.text(lines, mL, y);
-                    y += lines.length * lineH + 4;
-                } else {
-                    doc.setFont("times", "normal");
-                    doc.setFontSize(10.5);
-                    doc.setTextColor(35, 45, 55);
-                    lines = doc.splitTextToSize(block.text, cW);
-                    lineH = 5.1;
-                    for (var i = 0; i < lines.length; i++) {
-                        if (y + lineH > H - mB - 10) break;
-                        doc.text(lines[i], mL, y);
-                        y += lineH;
-                    }
-                    y += 3.5;
+        paint();
+        ((page && page.blocks) || []).forEach(function (block) {
+            if (!block || !block.text || !block.text.trim()) return;
+            var st = styles[block.type] || styles.paragraph;
+            var apply = function () {
+                doc.setFont("times", st.font);
+                doc.setFontSize(st.size);
+                doc.setTextColor(st.color[0], st.color[1], st.color[2]);
+            };
+            apply();
+            var lines = doc.splitTextToSize(block.text, cW);
+            y += st.before;
+            lines.forEach(function (line) {
+                if (y + st.line > H - mB - 10) {
+                    footer();
+                    doc.addPage();
+                    paint();
+                    y = mT;
+                    apply();
                 }
+                if (st.center) doc.text(line, W / 2, y, { align: "center" });
+                else doc.text(line, mL, y);
+                y += st.line;
             });
-        }
-
-        doc.setFont("times", "normal");
-        doc.setFontSize(9);
-        doc.setTextColor(140, 155, 165);
-        doc.text(String(num), W / 2, H - 12, { align: "center" });
+            y += st.after;
+        });
+        footer();
     },
 
     /* ── Inicializacion ── */
@@ -2673,7 +2684,6 @@ const Writing = {
                 img.onload = function () {
                     self.sketchCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     self.sketchSaveHistory();
-                    if (self.charDraft) self.charDraft.sketch = canvas.toDataURL("image/jpeg", 0.72);
                 };
                 img.src = dataUrl;
                 toast("Imagen colocada en el lienzo");
@@ -2819,4 +2829,4 @@ const Writing = {
     }
 };
 
-Writing.init();
+Writing.init();

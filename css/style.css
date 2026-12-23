@@ -11,7 +11,7 @@
     font-style: normal;
     font-display: swap;
     /* Solo caracteres alfanuméricos básicos y espacio: evita glifos de alerta/watermark en comas, tildes y símbolos */
-    unicode-range: U+0020, U+0030-0039, U+0041-005A, U+0061-007A;
+    unicode-range: U+0020, U+0041-005A, U+0061-007A; /* sin números: la fuente gratis los cambia por marcas de agua */
 }
 
 :root {
@@ -651,14 +651,14 @@ input:focus-visible {
         color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Sección activa: icono elevado con icono-nav.png de fondo */
+/* Sección activa: icono elevado con icono-nav.webp de fondo */
 .nav-btn[aria-current="page"] .nav-icon {
     width: 58px;
     height: 58px;
     padding-top: 12px;
     border-radius: 0;
     transform: translateY(-22px);
-    background: url('../assets/images/icono-nav.png') center / contain no-repeat !important;
+    background: url('../assets/images/icono-nav.webp') center / contain no-repeat !important;
     color: #5a96b8;
     box-shadow: none !important;
     filter: drop-shadow(0 6px 12px rgba(45, 80, 104, 0.2));
@@ -1886,4 +1886,4 @@ input:focus-visible {
         opacity: 1;
         transform: translateY(0);
     }
-}
+}

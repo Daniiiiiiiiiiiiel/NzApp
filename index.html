@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/writing.css">
   <link rel="stylesheet" href="css/calendar.css">
+  <link rel="stylesheet" href="css/games.css">
 </head>
 
 <body>
@@ -25,7 +26,7 @@
       <span class="mood-blob mood-1"></span>
       <span class="mood-blob mood-2"></span>
       <span class="mood-blob mood-3"></span>
-    </div>
+</div>
 
     <header class="app-header" id="app-header">
       <h1 id="section-title">Música</h1>
@@ -54,30 +55,30 @@
         <div id="home-login" class="empty home-login" hidden>
           <p>Conecta tu cuenta de Spotify para buscar y agregar canciones.</p>
           <button type="button" class="login-btn" id="home-login-btn">Conectar con Spotify</button>
-        </div>
+</div>
         <p id="empty-home" class="empty" hidden>Aun no tienes canciones.<br>Usa el buscador para agregar tus favoritas.
         </p>
         <div id="home-content">
           <div class="row">
             <h2 class="side-label">tus canciones</h2>
             <div class="featured-track" id="featured"></div>
-          </div>
+</div>
           <div class="row" id="queue-row" hidden>
             <h2 class="side-label">siguiente</h2>
             <ul class="song-list queue-list" id="queue-list"></ul>
-          </div>
+</div>
           <div class="row">
             <h2 class="side-label">colección</h2>
             <ul class="song-list" id="collection"></ul>
-          </div>
-        </div>
+</div>
+</div>
       </section>
 
       <section id="view-search" hidden>
         <div id="login-box" class="empty" hidden>
           <p>Para buscar canciones conecta tu cuenta de Spotify.</p>
           <button type="button" class="login-btn" id="login-btn">Conectar con Spotify</button>
-        </div>
+</div>
         <p class="search-summary" id="search-summary" aria-live="polite"></p>
         <ul class="song-list search-list" id="search-results"></ul>
         <div class="pager" id="pager">
@@ -92,7 +93,7 @@
               <path d="M9 5l7 7-7 7" />
             </svg>
           </button>
-        </div>
+</div>
       </section>
 
       <section id="view-writing" hidden>
@@ -113,9 +114,9 @@
                   </svg>
                 </button>
               </form>
-            </div>
-          </div>
-        </div>
+</div>
+</div>
+</div>
       </section>
 
       <!-- SECCIÓN CALENDARIO -->
@@ -124,22 +125,26 @@
         <div class="cal-top">
           <h2 class="cal-title" id="cal-day-title">¡DAY 4!</h2>
           <p class="cal-phrase" id="cal-phrase" title="Toca para cambiar de frase">Cada día a tu lado es una nueva sorpresa bonita.</p>
-        </div>
+</div>
 
         <!-- Bento Grid de Regalos (según bocetos 1 y 2) -->
         <div class="cal-grid" id="cal-grid">
           <!-- Renderizado dinámicamente con JS -->
-        </div>
+</div>
 
         <!-- Mascota Barto (Osito Polar) en la esquina inferior -->
         <div class="cal-mascot" id="cal-mascot" title="¡Hola! Soy Barto 🐻‍❄️">
           <div class="cal-mascot-speech" id="cal-mascot-speech">Barto: El día 4 tiene un regalo esperando</div>
           <div class="cal-mascot-bear-wrap" id="cal-mascot-bear"></div>
-        </div>
+</div>
       </section>
 
       <section id="view-soon" hidden>
         <p class="empty">Esta seccion todavia no esta creada.</p>
+      </section>
+
+      <section id="view-juegos" hidden>
+        <div id="games-root" class="games-root"></div>
       </section>
 
     </main>
@@ -207,7 +212,7 @@
         <span class="sd-blob sd-blob-1"></span>
         <span class="sd-blob sd-blob-2"></span>
         <span class="sd-blob sd-blob-3"></span>
-      </div>
+</div>
       <div class="sd-header">
         <button type="button" class="sd-icon-btn" id="sd-back" aria-label="Volver">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -225,7 +230,7 @@
             <line x1="3" y1="18" x2="3.01" y2="18" />
           </svg>
         </button>
-      </div>
+</div>
 
       <!-- Vista principal del reproductor (inspirada en la referencia con arco) -->
       <div class="sd-body" id="sd-body-main">
@@ -237,12 +242,12 @@
                 <circle cx="12" cy="12" r="9" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
-            </div>
+</div>
             <div class="sd-arch-overlay">
               <h2 class="sd-title" id="sd-title"></h2>
               <p class="sd-artist" id="sd-artist-text"></p>
-            </div>
-          </div>
+</div>
+</div>
           <!-- Arco de progreso curvo con espacio holgado y concéntrico al marco -->
           <svg class="sd-arc-track" viewBox="0 0 320 170" aria-hidden="true">
             <path class="sd-arc-path-bg" d="M 14 10 A 146 146 0 0 0 306 10" fill="none" stroke-linecap="round" />
@@ -250,11 +255,11 @@
               stroke-linecap="round" />
             <circle class="sd-arc-knob" id="sd-arc-knob" cx="14" cy="10" r="7" />
           </svg>
-        </div>
+</div>
 
         <div class="sd-timer-box">
           <span class="sd-current-time" id="sd-current-time">0:00</span>
-        </div>
+</div>
 
         <!-- Barra inferior de controles estilo píldora (sin corazón, balanceada con shuffle y queue) -->
         <div class="sd-controls-bar">
@@ -286,7 +291,7 @@
                 <line x1="19" y1="5" x2="19" y2="19" stroke-width="2.5" stroke="currentColor" />
               </svg>
             </button>
-          </div>
+</div>
 
           <button type="button" class="sd-sub-btn" id="sd-queue-inline" aria-label="A continuación">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -298,15 +303,15 @@
               <line x1="3" y1="18" x2="3.01" y2="18" />
             </svg>
           </button>
-        </div>
-      </div>
+</div>
+</div>
 
       <!-- Vista de cola alternativa dentro del modal (según referencia) -->
       <div class="sd-body-queue" id="sd-body-queue" hidden>
         <h3 class="sd-queue-title">siguiente</h3>
         <div class="sd-queue-items" id="sd-queue-items"></div>
-      </div>
-    </div>
+</div>
+</div>
 
     <!-- MINI PLAYER (píldora flotante y disco flotante arrastrable sobre el navbar) -->
     <div class="mini-player" id="mini-player" hidden>
@@ -317,17 +322,17 @@
             <img class="mini-disc-img" id="mini-disc-img" src="" alt="" />
             <div class="mini-disc-fallback" id="mini-disc-fallback">
               <span class="mini-disc-hole"></span>
-            </div>
+</div>
             <div class="mini-disc-center-dot"></div>
-          </div>
-        </div>
+</div>
+</div>
         <div class="mini-meta" id="mini-meta-tap" role="button" tabindex="0" title="Ver en grande">
           <span class="mini-song-title" id="mini-song-title"></span>
           <span class="mini-song-artist" id="mini-song-artist"></span>
           <div class="mini-progress-track">
             <div class="mini-progress-bar" id="mini-progress-bar"></div>
-          </div>
-        </div>
+</div>
+</div>
         <div class="mini-controls">
           <button type="button" class="mini-btn" id="mini-prev" aria-label="Anterior">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -352,8 +357,8 @@
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
-        </div>
-      </div>
+</div>
+</div>
 
       <!-- Modo disco flotante compacto / burbuja -->
       <div class="mini-bubble" id="mini-bubble" title="Toca para expandir reproductor (puedes arrastrarme)"
@@ -362,9 +367,9 @@
           <img class="mini-disc-img" id="mini-bubble-img" src="" alt="" />
           <div class="mini-disc-fallback" id="mini-bubble-fallback"></div>
           <div class="mini-disc-center-dot"></div>
-        </div>
-      </div>
-    </div>
+</div>
+</div>
+</div>
 
     <!-- BASURERO FLOTANTE PARA DESCARTAR EL REPRODUCTOR AL ARRASTRAR -->
     <div class="drag-trash-bin" id="drag-trash-bin" aria-hidden="true">
@@ -375,9 +380,9 @@
           <line x1="10" y1="11" x2="10" y2="17" />
           <line x1="14" y1="11" x2="14" y2="17" />
         </svg>
-      </div>
+</div>
       <span class="trash-text">Arrastra aquí para quitar</span>
-    </div>
+</div>
 
     <!-- BOOK SECTIONS (z-index 25) -->
     <div class="book-sections" id="book-sections" hidden>
@@ -396,7 +401,7 @@
           </svg>
           <span>PDF</span>
         </button>
-      </div>
+</div>
       <div class="bsec-tabs" role="tablist" aria-label="Secciones del libro">
         <button type="button" class="bsec-tab" id="bsec-tab-libro" role="tab" data-tab="libro" aria-selected="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -429,9 +434,9 @@
           </svg>
           <span>Prologo</span>
         </button>
-      </div>
+</div>
       <div class="bsec-content" id="bsec-content"></div>
-    </div>
+</div>
 
     <!-- EDITOR (z-index 30) -->
     <div class="editor" id="editor" hidden>
@@ -462,8 +467,8 @@
           </svg>
         </button>
         <span class="page-count" id="page-count" aria-live="polite">1 / 1</span>
-      </div>
-    </div>
+</div>
+</div>
 
     <!-- BOOK FORM OVERLAY (z-index 40) -->
     <div class="overlay" id="book-overlay" hidden>
@@ -475,14 +480,14 @@
               <span class="picker-label">Portada</span>
             </button>
             <button type="button" class="link-btn" id="cover-clear" hidden>Quitar</button>
-          </div>
+</div>
           <div class="picker-col picker-col-wide">
             <button type="button" class="picker bg-picker" id="bg-picker" aria-label="Elegir fondo decorativo">
               <span class="picker-label">Fondo decorativo</span>
             </button>
             <button type="button" class="link-btn" id="bg-clear" hidden>Quitar</button>
-          </div>
-        </div>
+</div>
+</div>
         <input type="file" id="cover-file" accept="image/*" hidden>
         <input type="file" id="bg-file" accept="image/*" hidden>
         <label class="field">
@@ -496,15 +501,15 @@
         <div class="field">
           <span>Color del libro</span>
           <div class="swatch-row" id="book-color-swatches" role="group" aria-label="Color del libro"></div>
-        </div>
+</div>
         <div class="form-actions">
           <button type="button" class="btn-danger" id="book-delete" hidden>Eliminar</button>
           <span class="spacer"></span>
           <button type="button" class="btn-ghost" id="book-cancel">Cancelar</button>
           <button type="submit" class="btn-primary">Guardar</button>
-        </div>
+</div>
       </form>
-    </div>
+</div>
 
     <!-- CHARACTER OVERLAY (z-index 40, dom-order above book-overlay) -->
     <div class="overlay" id="char-overlay" hidden>
@@ -529,14 +534,14 @@
               <span>Dibujar</span>
             </button>
             <input type="file" id="char-file" accept="image/*" hidden>
-          </div>
-        </div>
+</div>
+</div>
         <div class="char-preview-container">
           <div class="char-preview" id="char-preview">
             <span class="char-preview-empty">Sin boceto</span>
-          </div>
+</div>
           <button type="button" class="link-btn char-clear-img" id="char-clear-img" hidden>Quitar imagen</button>
-        </div>
+</div>
         <label class="field">
           <span>Nombre</span>
           <input id="char-name" type="text" maxlength="60" placeholder="Nombre del personaje" autocomplete="off">
@@ -560,37 +565,37 @@
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </button>
-          </div>
+</div>
           <div class="traits-list" id="traits-list"></div>
-        </div>
+</div>
         <div class="field">
           <span>Color del personaje</span>
           <div class="swatch-row" id="char-accent-swatches" role="group" aria-label="Color del personaje"></div>
-        </div>
+</div>
         <div class="field">
           <span>Color del papel</span>
           <div class="swatch-row" id="char-paper-swatches" role="group" aria-label="Color del papel"></div>
-        </div>
+</div>
         <div class="field">
           <span>Iconito de las esquinas</span>
           <div class="swatch-row" id="char-emblems" role="group" aria-label="Iconito de las esquinas"></div>
-        </div>
+</div>
         <div class="field">
           <span>Firma</span>
           <div class="swatch-row" id="char-sigs" role="group" aria-label="Firma"></div>
-        </div>
+</div>
         <div class="live-block">
           <p class="live-label">Vista previa del carnet</p>
           <div class="char-live" id="char-live"></div>
-        </div>
+</div>
         <div class="form-actions">
           <button type="button" class="btn-danger" id="char-delete" hidden>Eliminar</button>
           <span class="spacer"></span>
           <button type="button" class="btn-ghost" id="char-cancel">Cancelar</button>
           <button type="button" class="btn-primary" id="char-save">Guardar</button>
-        </div>
-      </div>
-    </div>
+</div>
+</div>
+</div>
 
     <!-- CONFIRM OVERLAY (z-index 40, last in dom = on top) -->
     <div class="overlay overlay-center" id="confirm-overlay" hidden>
@@ -600,9 +605,9 @@
           <span class="spacer"></span>
           <button type="button" class="btn-ghost" id="confirm-no">Cancelar</button>
           <button type="button" class="btn-danger-solid" id="confirm-yes">Borrar</button>
-        </div>
-      </div>
-    </div>
+</div>
+</div>
+</div>
 
     <!-- SKETCH OVERLAY (z-index 50) -->
     <div class="sketch-overlay" id="sketch-overlay" hidden>
@@ -612,9 +617,9 @@
           <span class="sketch-title">Dibujar</span>
           <button type="button" class="sketch-zoom-btn" id="sketch-zoom-btn" hidden aria-label="Restablecer zoom">100% ·
             Reset</button>
-        </div>
+</div>
         <button type="button" class="sketch-nav-btn sketch-save-btn" id="sketch-save-btn">Guardar</button>
-      </div>
+</div>
 
       <!-- BARRA PRINCIPAL LIMPIA: Borrar, Para atrás, Paleta de color y Subir img -->
       <div class="sketch-bar" id="sketch-bar">
@@ -651,7 +656,7 @@
           <span>Subir img</span>
         </button>
         <input type="file" id="sketch-upload-file" accept="image/*" hidden>
-      </div>
+</div>
 
       <!-- PANEL DESPLEGABLE: Tamaño de lápiz, selector personalizado, recientes y paleta -->
       <div class="sketch-panel" id="sketch-panel" hidden>
@@ -662,7 +667,7 @@
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
-        </div>
+</div>
 
         <!-- Tamaño de lápiz -->
         <div class="sketch-panel-section">
@@ -684,8 +689,8 @@
               <span class="ssize-dot" style="--s:18px"></span>
               <span class="ssize-label">Relleno</span>
             </button>
-          </div>
-        </div>
+</div>
+</div>
 
         <!-- Paleta personalizada y Colores Recientes -->
         <div class="sketch-panel-section">
@@ -698,25 +703,25 @@
               </button>
               <input type="color" id="sketch-color-input" value="#1a1a1a"
                 style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
-            </div>
-          </div>
+</div>
+</div>
           <div class="scolors-scroll">
             <div class="scolors-group" id="scolors-recent" aria-label="Colores recientes"></div>
             <span class="sketch-empty-recent" id="scolors-recent-empty" hidden>Sin colores recientes</span>
-          </div>
-        </div>
+</div>
+</div>
 
         <!-- Paleta base -->
         <div class="sketch-panel-section">
           <span class="sketch-panel-label">Paleta de colores</span>
           <div class="scolors-grid" id="scolors-presets" aria-label="Paleta de colores"></div>
-        </div>
-      </div>
+</div>
+</div>
 
       <div class="sketch-canvas-wrap" id="sketch-canvas-wrap">
         <canvas id="sketch-canvas"></canvas>
-      </div>
-    </div>
+</div>
+</div>
 
 
     <!-- MINI LIENZO: iconito o firma dibujados (z-index 56) -->
@@ -726,7 +731,7 @@
           <button type="button" class="btn-ghost" id="mini-cancel">Cancelar</button>
           <b id="mini-title">Dibujar</b>
           <button type="button" class="btn-primary" id="mini-save">Listo</button>
-        </div>
+</div>
         <p class="mini-hint" id="mini-hint"></p>
         <canvas id="mini-canvas" class="mini-canvas"></canvas>
         <div class="mini-tools">
@@ -736,24 +741,25 @@
           <button type="button" class="mini-size" data-size="0" aria-pressed="false">Fino</button>
           <button type="button" class="mini-size" data-size="1" aria-pressed="true">Normal</button>
           <button type="button" class="mini-size" data-size="2" aria-pressed="false">Grueso</button>
-        </div>
-      </div>
-    </div>
+</div>
+</div>
+</div>
 
     <!-- MODAL SIMPLE DE REGALO -->
     <div class="overlay overlay-center cal-overlay" id="cal-overlay" hidden>
       <div class="cal-simple-modal" id="cal-modal-card">
         <button type="button" class="cal-close-btn" id="cal-modal-close" aria-label="Cerrar">&times;</button>
         <div class="cal-modal-content" id="cal-modal-body"></div>
-      </div>
-    </div>
+</div>
+</div>
+</div>
 
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+      <div class="games-stage" id="games-stage" hidden></div>
+  <script src="js/advent.js"></script>
   <script src="js/script.js"></script>
   <script src="js/writing.js"></script>
   <script src="js/calendar.js"></script>
+  <script src="js/games.js"></script>
 </body>
 
-</html>
+</html>

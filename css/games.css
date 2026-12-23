@@ -1,0 +1,145 @@
+/* ==========================================================
+   Sección Juegos
+   ========================================================== */
+#view-juegos:not([hidden]) {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.games-root {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.game-head { text-align: center; padding: 0 16px; }
+
+.game-logo {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 4px;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 4px;
+}
+
+.game-head h2 { margin: 0; font-size: 21px; }
+.game-head p { margin: 2px 0 0; min-height: 19px; font-size: 13.5px; color: var(--muted); }
+
+.game-stage-row { flex: 1; min-height: 0; width: 100%; position: relative; }
+
+.game-track {
+    height: 100%;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+}
+
+.game-slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 58px 10px;
+}
+
+.game-card {
+    width: 100%;
+    max-width: 280px;
+    height: 100%;
+    max-height: 370px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 28px;
+    background: var(--surface);
+    box-shadow: 0 6px 16px rgba(90, 150, 184, 0.18);
+}
+
+.game-card svg { flex: 1; min-height: 0; width: 100%; }
+.game-card[data-state="espera"] svg,
+.game-card[data-state="cadena"] svg { filter: grayscale(0.8); opacity: 0.45; }
+
+.game-num,
+.game-state {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--sky-100);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.game-card[data-state="ganado"] .game-state,
+.game-card[data-state="abierto"] .game-state { background: #e4f1dc; color: #4f7a3c; }
+
+.game-card svg .paper, .game-logo .paper { fill: #fbf8f3; stroke: #c9b4a4; stroke-width: 3; }
+.game-card svg .peach, .game-logo .peach { fill: #ffc899; stroke: #e6a877; stroke-width: 3; }
+.game-card svg .rose, .game-logo .rose { fill: #ffb6c3; stroke: #e8879b; stroke-width: 3; }
+.game-card svg .blue, .game-logo .blue { fill: #a8d8ef; stroke: #5a96b8; stroke-width: 3; }
+.game-card svg .mint, .game-logo .mint { fill: #cfe8c4; stroke: #8fb573; stroke-width: 3; }
+.game-card svg .line, .game-logo .line { fill: none; stroke: #7cbfde; stroke-width: 5; stroke-linecap: round; }
+.game-card svg .thin { stroke-width: 1.4; }
+
+.game-arrow {
+    position: absolute;
+    top: 50%;
+    margin-top: -20px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    color: #5a96b8;
+}
+
+#game-prev { left: 10px; }
+#game-next { right: 10px; }
+.game-arrow:disabled { opacity: 0; pointer-events: none; }
+
+.game-dots { display: flex; gap: 7px; }
+.game-dots i { width: 8px; height: 8px; border-radius: 9px; background: var(--sky-200); transition: width 0.2s; }
+.game-dots i.on { width: 22px; background: var(--primary); }
+
+.game-play {
+    flex: none;
+    min-width: 190px;
+    padding: 13px 28px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #12344a;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 6px 14px rgba(90, 165, 201, 0.35);
+}
+
+.game-play:disabled { background: #d8e6ef; color: #56758a; box-shadow: none; cursor: default; }
+
+/* Juego abierto a pantalla completa */
+.games-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.games-iframe { width: 100%; height: 100%; border: 0; display: block; max-width: 480px; margin: 0 auto; }
+
+@media (max-height: 640px) {
+    .game-logo { display: none; }
+}

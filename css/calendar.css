@@ -507,8 +507,8 @@
    ========================================================== */
 
 .cal-mascot {
-    position: fixed;
-    bottom: -32px;
+    position: absolute;
+    bottom: 4px;
     right: 14px;
     z-index: 22;
     cursor: pointer;
@@ -762,3 +762,19 @@
     border: 0;
     cursor: pointer;
 }
+
+/* La sombra pulsante era invisible con las imágenes y gastaba batería */
+.cal-gift-card.is-today .cal-box-body.has-gift-img { animation: none; }
+.cal-mascot-speech { max-width: 70vw; width: max-content; white-space: normal; }
+
+/* Que los 5 regalos y Barto quepan en la pantalla del teléfono */
+.view-calendar { padding-bottom: 62px; gap: 6px; }
+.cal-grid { grid-auto-rows: auto; gap: clamp(8px, 2vh, 22px) 10px; padding: 8px 8px 0; }
+.cal-gift-card .cal-box-body { min-height: 0; }
+.cal-gift-card .cal-gift-img { height: 17vh; max-height: 148px; }
+.cal-gift-card[data-day="2"] .cal-gift-img { height: 15vh; max-height: 128px; }
+.cal-gift-card[data-day="1"] .cal-gift-img,
+.cal-gift-card[data-day="4"] .cal-gift-img { height: 16vh; max-height: 150px; }
+.cal-gift-card[data-day="5"] .cal-gift-img { height: 15vh; max-height: 160px; }
+.cal-gift-card[data-day="3"] .cal-gift-img { height: 16vh; max-height: 145px; }
+.cal-tap-hint { margin-top: 10px; }
