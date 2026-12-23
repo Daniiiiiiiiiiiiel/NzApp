@@ -8,8 +8,8 @@
 
     var GAMES = [
         { name: "Caramelos", hint: "Combina 3 o más caramelos iguales", url: "minijuegos/index.html?juego=caramelos", icon: "candy" },
-        { name: "Regalo clicker", hint: "Toca el regalo hasta abrirlo", url: "game2/index.html", icon: "tap" },
-        { name: "Historia", hint: "Logra terminar con un beso", url: "minijuegos/index.html?juego=historia", icon: "story" },
+        { name: "Regalo clicker", hint: "Toca el regalo hasta abrirlo", url: "game2/index.html", icon: "tap", cardImg: "assets/images/carta_juego2_optimizado.webp", logoImg: "assets/images/logo_juego2_optimizado.webp" },
+        { name: "Historia", hint: "Logra terminar con un beso", url: "minijuegos/historia.html", icon: "story", cardImg: "assets/images/carta_juego3_optimizado.webp", logoImg: "assets/images/logo_juego3_optimizado.webp" },
         { name: "Secuencia", hint: "Repite el orden de las luces", url: "minijuegos/index.html?juego=secuencia", icon: "lights" },
         { name: "Rompecabezas", hint: "Arma el último regalo", url: "minijuegos/index.html?juego=puzzle", icon: "puzzle" }
     ];
@@ -50,6 +50,10 @@
             '<div class="game-stage-row">' +
             '<button type="button" class="game-arrow" id="game-prev" aria-label="Juego anterior"><svg class="icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
             '<div class="game-track" id="game-track">' + GAMES.map(function (g, i) {
+                if (g.cardImg) {
+                    return '<div class="game-slide"><button type="button" class="game-card has-cover" data-i="' + i + '">' +
+                        '<img class="game-card-cover" src="' + g.cardImg + '" alt="' + g.name + '"></button></div>';
+                }
                 return '<div class="game-slide"><button type="button" class="game-card" data-i="' + i + '">' +
                     '<span class="game-num">Día ' + (i + 1) + "</span>" + art(g.icon) + '<span class="game-state"></span></button></div>';
             }).join("") + "</div>" +
@@ -83,7 +87,7 @@
     function paint() {
         if (idx === null) return;
         var g = GAMES[idx], n = idx + 1, s = Advent.status(n);
-        $("game-logo").innerHTML = art(g.icon);
+        $("game-logo").innerHTML = g.logoImg ? '<img class="game-logo-img" src="' + g.logoImg + '" alt="">' : art(g.icon);
         $("game-name").textContent = g.name;
         $("game-hint").textContent = s === "espera" ? Advent.waitText(n)
             : s === "cadena" ? "Primero supera el juego del día " + (n - 1)
@@ -98,7 +102,8 @@
         Array.prototype.forEach.call(document.querySelectorAll(".game-card"), function (card, i) {
             var st = Advent.status(i + 1);
             card.dataset.state = st;
-            card.querySelector(".game-state").textContent = (locked(st) ? "🔒 " : "") + LABEL[st];
+            var stateEl = card.querySelector(".game-state");
+            if (stateEl) stateEl.textContent = (locked(st) ? "🔒 " : "") + LABEL[st];
         });
     }
 

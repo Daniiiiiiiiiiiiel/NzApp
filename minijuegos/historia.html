@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Historia</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="historia.css">
+</head>
+<body>
+<main id="escena">
+  <header>
+    <button type="button" class="chip" id="salir">✕ Salir</button>
+    <div id="medidor" role="img" aria-label="Cariño"></div>
+    <div class="derecha">
+      <button type="button" class="chip redondo" id="sonido" aria-label="Sonido"></button>
+      <button type="button" class="chip redondo" id="info" aria-label="Ayuda">!</button>
+    </div>
+  </header>
+
+  <section id="actores">
+    <div class="actor" id="actor-y"><img src="../assets/historia/pareja.webp" alt=""></div>
+    <div class="actor" id="actor-x"><img src="../assets/historia/tu.webp" alt=""></div>
+    <div class="globo" id="globo-y" hidden><b>Nick:</b><p></p></div>
+  </section>
+
+  <div class="globo" id="globo-x"><b>Charlie:</b><p></p></div>
+  <div id="opciones"></div>
+
+  <div class="velo" id="portada">
+    <div class="tarjeta">
+      <h1>Lo que quería contarte</h1>
+      <p>Eres Charlie. Llegas muy tarde y Nick tiene algo importante que decirte.</p>
+      <p class="pista">6 capítulos · 6 finales · consigue el beso</p>
+      <button type="button" class="btn" id="empezar">Empezar</button>
+    </div>
+  </div>
+</main>
+<script src="historia-guion.js"></script>
+<script src="historia.js"></script>
+</body>
+</html>

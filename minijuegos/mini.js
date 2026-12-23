@@ -358,119 +358,6 @@ function caramelos() {
     tablero.append(panel, tableroInterno, wild);
 }
 
-/* ---------- 3'. Historia (elige tu respuesta) ---------- */
-function historia() {
-    /* Pon aquí tus propias imágenes (ver carpeta assets/historia/).
-       Si un archivo no existe todavía, se usa un dibujo de reemplazo. */
-    const RUTAS = {
-        fondo: "../assets/historia/fondo.webp",
-        tu: "../assets/historia/tu.webp",
-        pareja: "../assets/historia/pareja.webp"
-    };
-    const FIGURA_TU = svg('<circle cx="20" cy="12" r="8"/><path d="M4 38c0-12 7-18 16-18s16 6 16 18"/>', "#a8d8ef", "#5a96b8");
-    const FIGURA_PAREJA = svg('<circle cx="20" cy="12" r="8"/><path d="M4 38c0-12 7-18 16-18s16 6 16 18"/><path d="M9 8q4-9 11-7M31 8q-4-9-11-7M7 14q-3 7 1 12M33 14q3 7-1 12"/>', "#ffc899", "#c9895a");
-    const ICONOS = [
-        svg('<path d="M20 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>', "#ffd66b", "#e8a93a"),
-        svg(CORAZON, "#ffb6c3", "#e8879b"),
-        svg('<circle cx="20" cy="20" r="16"/><path d="M14 15a6 6 0 0 1 11-3c1 3 0 4-3 6s-2 4-2 6M20 29h.1"/>', "#a8d8ef", "#5a96b8")
-    ];
-    const NODOS = {
-        inicio: {
-            quien: "pareja", texto: "Hoy pasó algo… no llegaste a nuestra cita y no contestaste los mensajes.",
-            opciones: [
-                { texto: "Perdón, se me fue el tiempo. ¿Te invito algo ahora?", ir: "calma" },
-                { texto: "Lo siento mucho, de verdad. ¿Puedo compensarlo?", ir: "calma" },
-                { texto: "¿Y qué esperabas, que esté pegado al teléfono?", ir: "tension" }
-            ]
-        },
-        tension: {
-            quien: "pareja", texto: "¿\u201Cpegado al teléfono\u201D? Entonces olvídalo, no importa.",
-            opciones: [
-                { texto: "Espera, no quise decir eso. Hablemos con calma.", ir: "calma" },
-                { texto: "Tienes razón, la regué. Perdóname de verdad.", ir: "calma" },
-                { texto: "Bueno, si te vas a enojar por esto…", ir: "pelea" }
-            ]
-        },
-        calma: {
-            quien: "pareja", texto: "Está bien… pero la próxima avísame, ¿sí?",
-            opciones: [
-                { texto: "Prometido. Eres lo más importante para mí.", ir: "beso" },
-                { texto: "Sí, perdón. Te quiero muchísimo.", ir: "beso" },
-                { texto: "Ok, ok, tampoco es para tanto.", ir: "tension" }
-            ]
-        }
-    };
-    let actual = "inicio";
-
-    document.body.classList.add("modo-historia");
-    document.getElementById("ayuda").hidden = true;
-
-    const fondo = el("div", "historia-fondo");
-    fondo.style.backgroundImage = 'url("' + RUTAS.fondo + '")';
-    const cargaFondo = new Image();
-    cargaFondo.onerror = () => { fondo.style.backgroundImage = "none"; fondo.classList.add("sin-imagen"); };
-    cargaFondo.src = RUTAS.fondo;
-
-    function figura(clase, respaldo, src) {
-        const div = el("div", "historia-fig " + clase, respaldo);
-        const prueba = new Image();
-        prueba.onload = () => { div.innerHTML = ""; const img = document.createElement("img"); img.alt = ""; img.src = src; div.append(img); };
-        prueba.onerror = () => { /* se queda el dibujo de respaldo */ };
-        prueba.src = src;
-        return div;
-    }
-    const figTu = figura("historia-fig-tu", FIGURA_TU, RUTAS.tu);
-    const figPareja = figura("historia-fig-pareja", FIGURA_PAREJA, RUTAS.pareja);
-
-    const bocadillo = el("div", "historia-bocadillo");
-    const opcionesEl = el("div", "historia-opciones");
-
-    const info = document.getElementById("marcador");
-    info.textContent = "!";
-    info.classList.add("pill-info");
-    info.onclick = () => { $("ayuda").hidden = false; ayuda("Elige con cuidado: busca terminar con un beso, no con una pelea."); setTimeout(() => { $("ayuda").hidden = true; }, 3200); };
-
-    function pintar() {
-        const n = NODOS[actual];
-        var quien = n.quien === "tu" ? "X" : "Y";
-        bocadillo.innerHTML = "<strong>" + quien + ":</strong> " + n.texto;
-        bocadillo.classList.toggle("bocadillo-tu", n.quien === "tu");
-        bocadillo.classList.toggle("bocadillo-pareja", n.quien !== "tu");
-        figTu.classList.toggle("habla", n.quien === "tu");
-        figPareja.classList.toggle("habla", n.quien !== "tu");
-        opcionesEl.innerHTML = "";
-        n.opciones.forEach((op, i) => {
-            const fila = el("div", "historia-op-row");
-            const etiqueta = el("span", "op-label", "Opc " + (i + 1));
-            const b = el("button", "historia-op", "<span>" + op.texto + "</span>" + ICONOS[i % ICONOS.length]);
-            b.type = "button";
-            b.onclick = () => elegir(op.ir);
-            fila.append(etiqueta, b);
-            opcionesEl.append(fila);
-        });
-    }
-    function elegir(ir) {
-        if (ir === "beso" || ir === "pelea") { final(ir === "beso"); return; }
-        actual = ir;
-        pintar();
-    }
-    function final(bien) {
-        opcionesEl.innerHTML = "";
-        if (bien) {
-            bocadillo.innerHTML = "Terminaron haciendo las paces… con un beso 💗";
-            ganar();
-        } else {
-            bocadillo.innerHTML = "Esta vez terminaron discutiendo. A veces solo hace falta más calma.";
-            const reintentar = el("button", "btn", "Reintentar");
-            reintentar.type = "button";
-            reintentar.onclick = () => { actual = "inicio"; pintar(); };
-            opcionesEl.append(reintentar);
-        }
-    }
-    pintar();
-    tablero.append(fondo, figTu, figPareja, bocadillo, opcionesEl);
-}
-
 /* ---------- 5. Rompecabezas ---------- */
 function puzzle() {
     const dibujo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
@@ -522,7 +409,7 @@ function puzzle() {
     tablero.append(marco, ver);
 }
 
-const JUEGOS = { memoria: ["Memoria", memoria], caramelos: ["Caramelos", caramelos], corazones: ["Corazones", corazones], historia: ["Historia", historia], secuencia: ["Secuencia", secuencia], puzzle: ["Puzzle", puzzle] };
+const JUEGOS = { memoria: ["Memoria", memoria], caramelos: ["Caramelos", caramelos], corazones: ["Corazones", corazones], secuencia: ["Secuencia", secuencia], puzzle: ["Puzzle", puzzle] };
 const [titulo, iniciar] = JUEGOS[new URLSearchParams(location.search).get("juego")] || JUEGOS.memoria;
 $("titulo").textContent = titulo;
 $("salir").onclick = () => enviar("salir");

@@ -1,16 +1,8 @@
 Imágenes del juego "Historia":
 
 - fondo.webp   -> escena de fondo
-- tu.webp      -> tu personaje (fondo transparente)
-- pareja.webp  -> el personaje de tu pareja (fondo transparente)
+- pareja.webp  -> personaje "Y" (arriba a la derecha)
+- tu.webp      -> personaje "X", quien juega (abajo a la izquierda)
 
-Ahora mismo usan las imágenes que me diste. Si quieres cambiarlas,
-solo reemplaza el archivo con ese mismo nombre (puede ser .webp, .png
-o .jpg; si cambias la extensión, actualiza también la ruta en
-minijuegos/mini.js, dentro de la función historia(), en el objeto RUTAS).
-
-Si "tu" y "pareja" quedaron al revés, simplemente intercambia los
-nombres de los dos archivos tu.webp / pareja.webp.
-
-Mientras un archivo no exista, el juego muestra un dibujo de
-reemplazo para que nunca se vea roto.
+Para cambiarlas, reemplaza el archivo conservando el nombre.
+Los diálogos y finales están en minijuegos/historia-guion.js.
