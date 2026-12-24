@@ -1,0 +1,8 @@
+Imágenes del juego "Historia":
+
+- fondo.webp   -> escena de fondo
+- pareja.webp  -> personaje "Y" (arriba a la derecha)
+- tu.webp      -> personaje "X", quien juega (abajo a la izquierda)
+
+Para cambiarlas, reemplaza el archivo conservando el nombre.
+Los diálogos y finales están en minijuegos/historia-guion.js.

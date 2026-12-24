@@ -36,14 +36,14 @@ const dec = (n) => n.toFixed(1).replace(".", ",");
 
 /* ---------- Sonido (sintetizado) ---------- */
 let audio;
-function tono(f, dur = .08, tipo = "triangle", vol = .06, cuando = 0) {
+function tono(f, dur = .08, tipo = "triangle", vol = .22, cuando = 0) {
   if (!E.sonido) return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === "suspended") audio.resume();
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + cuando;
     o.type = tipo; o.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    g.gain.setValueAtTime(Math.min(0.45, vol * 3), t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
   } catch (e) {}
 }

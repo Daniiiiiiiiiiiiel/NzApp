@@ -39,6 +39,10 @@
     transform-origin: center;
 }
 
+.game-logo-img[src*="logo_juego1"] {
+    transform: scale(1);
+}
+
 .game-logo-img[src*="logo_juego2"] {
     transform: translateY(10px) scale(2.4);
 }

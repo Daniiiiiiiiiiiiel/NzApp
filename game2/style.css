@@ -81,3 +81,9 @@ nav button { font-weight: 800; font-size: 14px; padding: 6px 12px; border-radius
 .aviso { position: absolute; left: 50%; top: 100px; translate: -50% 0; background: var(--text); color: #fff; border-radius: 99px; padding: 8px 16px; font-weight: 700; font-size: 13.5px; width: max-content; max-width: 90%; text-align: center; animation: aviso 2.6s forwards; }
 @keyframes aviso { 0% { opacity: 0; transform: translateY(-10px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (max-height: 620px) { #ritmo { display: none; } .monedas { font-size: 17px; } .mejora { padding: 5px 8px; } }
+
+/* ---------- Fondo cielo_nubes_optimizado ---------- */
+body, #app { background: url('cielo_nubes_optimizado.webp') center / cover no-repeat !important; }
+#escena { background: transparent !important; }
+#regalo, #regalo::before, #regalo::after { background: transparent !important; box-shadow: none !important; }
+.halo { display: none !important; }

@@ -7,7 +7,7 @@
     "use strict";
 
     var GAMES = [
-        { name: "Caramelos", hint: "Combina 3 o más caramelos iguales", url: "minijuegos/index.html?juego=caramelos", icon: "candy" },
+        { name: "Caramelos", hint: "Combina 3 o más caramelos iguales", url: "minijuegos/index.html?juego=caramelos", icon: "candy", cardImg: "assets/images/carta_juego1.webp", logoImg: "assets/images/logo_juego1.webp" },
         { name: "Regalo clicker", hint: "Toca el regalo hasta abrirlo", url: "game2/index.html", icon: "tap", cardImg: "assets/images/carta_juego2_optimizado.webp", logoImg: "assets/images/logo_juego2_optimizado.webp" },
         { name: "Historia", hint: "Logra terminar con un beso", url: "minijuegos/historia.html", icon: "story", cardImg: "assets/images/carta_juego3_optimizado.webp", logoImg: "assets/images/logo_juego3_optimizado.webp" },
         { name: "Secuencia", hint: "Repite el orden de las luces", url: "minijuegos/index.html?juego=secuencia", icon: "lights" },

@@ -120,7 +120,7 @@ function secuencia() {
         try {
             audio = audio || new (window.AudioContext || window.webkitAudioContext)();
             const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-            o.frequency.value = f; g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+            o.frequency.value = f; g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
             o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.3);
         } catch (e) {}
     }
@@ -165,11 +165,11 @@ function secuencia() {
 function caramelos() {
     const COLS = 6, ROWS = 6, META = 90;
     const FORMAS = [
-        svg('<circle cx="20" cy="20" r="15"/>', "#ffb6c3", "#e8879b"),
-        svg('<path d="M20 5l15 27H5z"/>', "#ffc899", "#c9895a"),
-        svg('<path d="M20 3l17 17-17 17L3 20z"/>', "#a8d8ef", "#5a96b8"),
-        svg('<rect x="6" y="6" width="28" height="28" rx="7"/>', "#cfe8c4", "#6f9a55"),
-        svg('<circle cx="20" cy="8" r="6"/><circle cx="31" cy="16" r="6"/><circle cx="27" cy="29" r="6"/><circle cx="13" cy="29" r="6"/><circle cx="9" cy="16" r="6"/>', "#e3d6fa", "#9a85c9")
+        '<img src="candy/corazon-rosa.webp" alt="Corazón rosa" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
+        '<img src="candy/chocolate-triangular.webp" alt="Chocolate triangular" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
+        '<img src="candy/bombon-redondo.webp" alt="Bombón redondo" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
+        '<img src="candy/chocolate-cuadrado.webp" alt="Chocolate cuadrado" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
+        '<img src="candy/estrella-blanca.webp" alt="Estrella blanca" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">'
     ];
     const CORAZON_LLENO = svg(CORAZON, "#ffb6c3", "#e8879b");
     const CORAZON_VACIO = svg(CORAZON, "none", "#c3d2dc");

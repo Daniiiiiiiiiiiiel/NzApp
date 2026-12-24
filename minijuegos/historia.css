@@ -2,7 +2,7 @@
 :root { --tinta: #22324d; --vidrio: rgba(255, 253, 249, 0.86); --borde: 2px solid rgba(255, 255, 255, 0.95); --sombra: 0 6px 18px rgba(34, 70, 100, 0.2); }
 body { background: #a9dde6; color: var(--tinta); }
 
-#escena { position: relative; height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: #a9dde6 url("../assets/historia/fondo.webp") center / cover no-repeat; }
+#escena { position: relative; height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: #a9dde6 url("historia/fondo.webp") center / cover no-repeat; }
 
 header { position: relative; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: calc(10px + env(safe-area-inset-top)) 12px 4px; }
 .chip { background: var(--vidrio); border: var(--borde); box-shadow: var(--sombra); border-radius: 999px; min-height: 38px; padding: 0 14px; font-weight: 700; font-size: 14px; }

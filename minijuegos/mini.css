@@ -45,3 +45,6 @@ header #marcador { justify-self: end; font-variant-numeric: tabular-nums; }
 .pieza { aspect-ratio: 1; background-size: 300% 300%; border-radius: 8px; transition: transform 0.12s; }
 .pieza.sel { transform: scale(0.9); box-shadow: 0 0 0 4px var(--rose); }
 .puzzle.ver .pieza { background-position: var(--meta) !important; }
+
+/* ---------- Fondo Candy Crush ---------- */
+body { background: url('candy/patron_candy_rosa_optimizado.webp') center / cover no-repeat fixed !important; }
