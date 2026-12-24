@@ -379,3 +379,17 @@ pintar();
 if (E.abierto) avisarApp({ tipo: "juego-superado" });
 if (E.abierto) premio();
 })();
+
+/* ---------- Música de fondo ---------- */
+(() => {
+  const bgm = new Audio("u_wf7ekyr6qb-ambiente-minecraft-455107.mp3");
+  bgm.loop = true;
+  bgm.volume = 0.55;
+  const syncBgm = () => {
+    if (!E.sonido) { bgm.pause(); return; }
+    if (bgm.paused) bgm.play().catch(() => {});
+  };
+  document.addEventListener("pointerdown", syncBgm);
+  document.addEventListener("click", syncBgm);
+  setInterval(() => { if (!E.sonido && !bgm.paused) bgm.pause(); }, 500);
+})();
