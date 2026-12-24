@@ -2,21 +2,30 @@
 function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
     const N = 6, ARTE = ["corazon-rosa", "chocolate-triangular", "bombon-redondo", "chocolate-cuadrado", "estrella-blanca", "huevo-dorado"];
     const NIVELES = [
-        { movs: 16, meta: 1300, texto: "Junta 1300 puntos", unidad: "pts" },
+        { movs: 16, meta: 900, texto: "Junta 900 puntos", unidad: "pts" },
         { movs: 18, meta: 24, texto: "Recoge 24 corazones rosas", tipo: 0, unidad: "corazones" },
         { movs: 18, meta: 12, texto: "Rompe la gelatina de abajo", gel: true, unidad: "gelatinas" },
         { movs: 20, meta: 10, texto: "Rompe 10 bloques de chocolate combinando a su lado", cajas: 10, unidad: "bloques" },
-        { movs: 22, meta: 2200, texto: "Junta 2200 puntos y desactiva las bombas antes de que lleguen a 0", bombas: true, tipos: 6, unidad: "pts" },
+        { movs: 22, meta: 1500, texto: "Junta 1500 puntos y desactiva las bombas antes de que lleguen a 0", bombas: true, tipos: 6, unidad: "pts" },
         { movs: 24, meta: 16, texto: "Rompe 16 bloques. El chocolate se expande y hay bombas", cajas: 8, crece: true, bombas: true, unidad: "bloques" }
     ];
     const COM = { martillo: ["🔨", "Toca un caramelo para romperlo"], bomba: ["💣", "Toca el centro de la explosión"], mezcla: ["🔀", "Tablero mezclado"], extra: ["+5", "5 movimientos más"] };
     let turnos = 0, rotas = false, nivel = 0, vidas = 3, grid, gel, movs, avance, sel = -1, arma = null, ocupado = false, cargas, audio;
+
+    const GUARDADO = "love_app.caramelos.v1";
+    try {
+        const g = JSON.parse(localStorage.getItem(GUARDADO));
+        if (g && NIVELES[g.nivel] && g.vidas >= 1 && g.vidas <= 3) ({ nivel, vidas } = g);
+    } catch (e) {}
+    const guardarAvance = () => { try { localStorage.setItem(GUARDADO, JSON.stringify({ nivel, vidas })); } catch (e) {} };
+    const borrarAvance = () => { try { localStorage.removeItem(GUARDADO); } catch (e) {} };
 
     const azarTipo = () => Math.floor(Math.random() * (NIVELES[nivel].tipos || 5));
     const lados = (i) => [i - N, i + N, i % N ? i - 1 : -1, i % N < N - 1 ? i + 1 : -1].filter((j) => j >= 0 && j < N * N);
     const info = el("div", "candy-top"), board = el("div", "candy-board"), barra = el("div", "candy-wild");
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     function sonar(f, dur = 0.14, cuando = 0) {
+        if (Sonido.mudo()) return;
         try {
             audio = audioListo();
             audio.resume();
@@ -27,11 +36,39 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
             o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
         } catch (e) {}
     }
+    /* ---------- Música en bucle ---------- */
+    let volumenMusica;
+    function musica() {
+        const script = el("script", "");
+        script.src = "musica-candy.js";
+        script.onload = async () => {
+            try {
+                const c = audioListo(), fuente = c.createBufferSource();
+                fuente.buffer = await Sonido.decodificar(window.MUSICA_CANDY);
+                fuente.loop = true;
+                volumenMusica = c.createGain();
+                fuente.connect(volumenMusica).connect(c.destination);
+                Sonido.alCambiar((m) => { volumenMusica.gain.value = m ? 0 : 0.28; });
+                fuente.start();
+            } catch (e) {}
+        };
+        document.body.append(script);
+    }
+    /* baja la música mientras suena la victoria o el game over */
+    function atenuar(segundos = 3) {
+        if (!volumenMusica || Sonido.mudo()) return;
+        const g = volumenMusica.gain, t = audioListo().currentTime;
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(0.06, t);
+        g.setValueAtTime(0.06, t + segundos);
+        g.linearRampToValueAtTime(0.28, t + segundos + 0.6);
+    }
     const melodia = (notas) => notas.forEach((f, k) => sonar(f, 0.18, k * 0.1));
 
     function pieza(t, i, desde = 0) {
         const b = el("button", "dulce", `<span><img src="candy/${ARTE[t]}.webp" alt="" draggable="false"></span>`);
         b.type = "button";
+        b.dataset.sonido = ""; // suena la combinación, no el clic
         b.setAttribute("aria-label", ARTE[t].replace("-", " "));
         const p = { t, b };
         mover(p, i - desde * N);
@@ -72,6 +109,7 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
     }
     function llenar() {
         const bloques = (grid || []).flatMap((p, i) => p && p.t < 0 ? [i] : []);
+        let intentos = 0;
         do {
             board.querySelectorAll(".dulce").forEach((b) => b.remove());
             grid = [];
@@ -82,7 +120,8 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
                 grid.push(pieza(t, i));
             }
             bloques.forEach(encajar);
-        } while (!hayJugada());
+        } while (!hayJugada() && ++intentos < 200);
+        return intentos < 200;
     }
     const objetivo = () => ayuda(`Objetivo: ${NIVELES[nivel].texto.toLowerCase()}`);
     function aviso(titulo, texto, boton) {
@@ -97,6 +136,7 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
     const presentar = () => aviso(`Nivel ${nivel + 1} de ${NIVELES.length}`, `${NIVELES[nivel].texto} en ${NIVELES[nivel].movs} movimientos.`, "Jugar");
     function iniciar() {
         const n = NIVELES[nivel];
+        guardarAvance();
         movs = n.movs; avance = 0; sel = -1; arma = null; ocupado = false;
         cargas = { martillo: 1, bomba: 0, mezcla: 1, extra: 1 };
         gel = new Set(n.gel ? Array.from({ length: 12 }, (_, k) => 24 + k) : []);
@@ -129,7 +169,8 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
             grid[i].b.classList.add("pop");
         }
         if (n.unidad === "pts") avance += set.size * 10 * combo;
-        sonar(330 + combo * 110);
+        Sonido.tocar("bloque", { tono: 1 + Math.min(combo - 1, 5) * 0.12 });
+        sonar(330 + Math.min(combo, 6) * 110);
         hud();
         await espera(220);
         set.forEach((i) => { grid[i].b.remove(); grid[i] = null; });
@@ -163,9 +204,9 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
         turnos++;
         let estallo = false;
         for (const p of grid) if (p.bomba) { p.b.dataset.bomba = --p.bomba; if (!p.bomba) estallo = true; }
-        if (n.bombas && turnos % 4 === 1) {
+        if (n.bombas && turnos % 5 === 1) {
             const p = grid[Math.floor(Math.random() * N * N)];
-            if (p.t >= 0 && !p.bomba) p.b.dataset.bomba = p.bomba = 6;
+            if (p.t >= 0 && !p.bomba) p.b.dataset.bomba = p.bomba = 8;
         }
         if (n.crece && !rotas) {
             const libres = grid.flatMap((p, i) => p.t < 0 ? lados(i).filter((j) => grid[j].t >= 0) : []);
@@ -178,14 +219,18 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
     async function cerrarTurno(cuenta) {
         const n = NIVELES[nivel];
         if (avance >= n.meta) {
-            melodia([523, 659, 784, 1046]);
-            if (nivel === NIVELES.length - 1) { ayuda("¡Dulce victoria!"); ganar(); return; }
+            atenuar();
+            if (nivel === NIVELES.length - 1) { ayuda("¡Dulce victoria!"); borrarAvance(); ganar(); return; }
+            Sonido.tocar("victoria");
             await espera(400);
             await aviso(`¡Nivel ${nivel + 1} superado!`, `Niveles que faltan: ${NIVELES.length - nivel - 1}.`, "Siguiente nivel");
             nivel++; iniciar(); await presentar(); return;
         }
         if (cuenta && reglas(n)) { ayuda("¡Explotó una bomba!"); await espera(700); perder(); return; }
-        if (!hayJugada()) { llenar(); ayuda("Sin jugadas: tablero nuevo"); }
+        if (!hayJugada()) {
+            if (!llenar()) { perder(); return; }
+            ayuda("Sin jugadas: tablero nuevo");
+        }
         ocupado = false; hud(); objetivo();
         if (movs > 0) return;
         if (cargas.extra) ayuda("Sin movimientos. Usa +5, o toca el tablero para reintentar");
@@ -193,9 +238,11 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
     }
     async function perder() {
         ocupado = true; vidas--;
-        melodia([392, 330, 262]);
+        Sonido.tocar("derrota");
+        atenuar(1.4);
         const sinVidas = !vidas;
         if (sinVidas) { nivel = nivel >= 3 ? 3 : 0; vidas = 3; }
+        guardarAvance();
         hud();
         await aviso(sinVidas ? "Sin vidas" : "Nivel no superado",
             sinVidas ? `Vuelves al nivel ${nivel + 1} con 3 vidas.` : `${movs ? "Explotó una bomba. " : ""}Te ${vidas === 1 ? "queda 1 vida" : `quedan ${vidas} vidas`}. Repites el nivel ${nivel + 1}.`, "Reintentar");
@@ -232,7 +279,6 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
         b.setAttribute("aria-label", COM[id][1]);
         b.onclick = () => {
             if (ocupado || !cargas[id] || (!movs && id !== "extra")) return;
-            sonar(700, 0.1);
             if (id === "extra") { cargas.extra--; movs += 5; }
             else if (id === "mezcla") { cargas.mezcla--; sel = -1; llenar(); }
             else arma = arma === id ? null : id;
@@ -261,6 +307,7 @@ function juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar }) {
         deslizado = false;
     };
     tablero.append(info, board, barra);
+    musica();
     iniciar();
     presentar();
 }

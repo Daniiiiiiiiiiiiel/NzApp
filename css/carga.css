@@ -1,0 +1,9 @@
+/* Pantalla de carga */
+#carga { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: linear-gradient(#cce9f7, #edf6fc 60%, #ffe8ee); color: #2d5068; transition: opacity 0.4s; }
+#carga.fuera { opacity: 0; pointer-events: none; }
+#carga img { width: 150px; height: 150px; object-fit: contain; animation: carga-salto 1.1s ease-in-out infinite alternate; }
+.carga-barra { width: min(60vw, 220px); height: 10px; border-radius: 99px; background: #fff; overflow: hidden; }
+.carga-barra i { display: block; height: 100%; background: #7cbfde; transform: scaleX(0); transform-origin: left; transition: transform 0.2s; }
+#carga button { border: 0; border-radius: 99px; padding: 13px 34px; background: #7cbfde; color: #12344a; font: 800 16px system-ui, sans-serif; box-shadow: 0 6px 18px rgba(100, 185, 225, 0.35); }
+#carga.lista .carga-barra { display: none; }
+@keyframes carga-salto { to { transform: translateY(-14px) rotate(3deg); } }

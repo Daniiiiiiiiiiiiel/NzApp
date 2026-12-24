@@ -53,7 +53,9 @@ function escrito(g) {
     if (g.carta) hoja.append(nuevo("p", { textContent: g.carta })); // texto de regalos guardados antes
     if (g.cartaFoto) hoja.append(nuevo("img", { src: url(g.cartaFoto), alt: "Lo escrito" }));
     const cerrar = nuevo("button", { type: "button", className: "rg-cerrar", textContent: "Guardar en el sobre", hidden: true });
+    sobre.dataset.sonido = "carta";
     sobre.onclick = () => {
+        if (sobre.classList.contains("abriendo")) return;
         sobre.classList.add("abriendo");
         reloj = setTimeout(() => {
             sobre.hidden = true; escena.hidden = false;

@@ -16,17 +16,17 @@
       <strong id="vida">3.000.000</strong>
       <div class="barra"><i id="barra"></i></div>
     </div>
-    <button class="pill redondo" id="btnInfo" type="button" aria-label="Cómo jugar">!</button>
+    <div class="botones"><button class="pill redondo" id="btnInfo" type="button" aria-label="Cómo jugar">!</button><button class="pill redondo" id="sonido" type="button"></button></div>
   </header>
 
   <section id="escena">
     <div class="hud-fila"><div class="pill monedas"><i class="moneda"></i><b id="monedas">0</b></div><small id="ritmo"></small></div>
     <div id="zona">
       <div class="halo" aria-hidden="true"></div>
-      <button id="regalo" type="button" aria-label="Golpear el regalo"><img src="../assets/images/regalo2.webp" alt="" draggable="false"></button>
+      <button id="regalo" data-sonido="" type="button" aria-label="Golpear el regalo"><img src="../assets/images/regalo2.webp" alt="" draggable="false"></button>
     </div>
     <span id="combo" class="combo">Combo x1,0</span>
-    <button id="dorado" type="button" hidden aria-label="Bono dorado">★</button>
+    <button id="dorado" data-sonido="" type="button" hidden aria-label="Bono dorado">★</button>
   </section>
 
   <section id="panel">
@@ -49,6 +49,7 @@
   </div></div>
   <div id="efectos" aria-hidden="true"></div>
 </main>
+<script src="../js/sonidos-datos.js"></script>
 <script src="../js/audio.js"></script>
 <script src="config.js"></script>
 <script src="game.js"></script>

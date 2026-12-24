@@ -779,9 +779,9 @@ const Writing = {
         var title = $("book-title").value.trim();
         if (!title) { $("book-title").focus(); return; }
         var description = $("book-desc").value.trim();
-        var snapshot = JSON.stringify(this.books);
-        if (this.formBook) {
-            Object.assign(this.formBook, { title: title, description: description, cover: this.draft.cover, background: this.draft.background, color: this.draft.color });
+        var book = this.formBook, before = book && Object.assign({}, book);
+        if (book) {
+            Object.assign(book, { title: title, description: description, cover: this.draft.cover, background: this.draft.background, color: this.draft.color });
         } else {
             this.books.push({
                 id: uid(), title: title, description: description,
@@ -790,7 +790,10 @@ const Writing = {
             });
             this.filter = ""; $("search-input").value = ""; this.index = this.books.length - 1;
         }
-        if (!this.saveBooks()) { this.books = JSON.parse(snapshot); return; }
+        if (!this.saveBooks()) {
+            if (book) Object.assign(book, before); else this.books.pop();
+            return;
+        }
         this.closeForm(); this.renderHome();
     },
     deleteFormBook: async function () {
@@ -1513,6 +1516,7 @@ const Writing = {
         var book = this.charBook;
         if (!book) return;
         if (!Array.isArray(book.characters)) book.characters = [];
+        var target = this.charEditing, previous = target && Object.assign({}, target);
         if (this.charEditing) {
             Object.assign(this.charEditing, {
                 name: name, role: role, birth: birth, traits: this.charDraft.traits, sketch: this.charDraft.sketch,
@@ -1530,7 +1534,11 @@ const Writing = {
             book.characters.push(newChar);
             this.charEditing = newChar;
         }
-        this.saveBooks();
+        if (!this.saveBooks()) { // se deja el formulario abierto con los datos
+            if (target) Object.assign(target, previous);
+            else { book.characters.pop(); this.charEditing = null; }
+            return;
+        }
         this.closeCharacterDetail();
         this.renderBsecContent();
         toast("Personaje guardado");
@@ -1749,13 +1757,15 @@ const Writing = {
             var canvas = $("sketch-canvas");
             this.charDraft.sketch = canvas.toDataURL("image/jpeg", 0.72);
             this.renderCharPreview();
+            var saved = true;
             if (this.charEditing && this.charBook) {
+                var previous = this.charEditing.sketch;
                 this.charEditing.sketch = this.charDraft.sketch;
-                this.saveBooks();
-                this.renderBsecContent();
+                saved = this.saveBooks();
+                if (saved) this.renderBsecContent(); else this.charEditing.sketch = previous;
             }
             this.renderCharLive();
-            toast("Boceto guardado");
+            if (saved) toast("Boceto guardado");
         }
         this.resetZoom();
         var el = $("sketch-overlay");
@@ -2566,25 +2576,27 @@ const Writing = {
             if (!file) return;
             try {
                 var dataUrl = await imageToDataUrl(file, { maxSide: 480, quality: 0.72 });
+                var saved = true;
                 if (self.charDraft) {
                     self.charDraft.sketch = dataUrl;
                     self.renderCharPreview();
                     self.renderCharLive();
                     if (self.charEditing && self.charBook) {
+                        var previous = self.charEditing.sketch;
                         self.charEditing.sketch = dataUrl;
-                        self.saveBooks();
-                        self.renderBsecContent();
+                        saved = self.saveBooks();
+                        if (saved) self.renderBsecContent(); else self.charEditing.sketch = previous;
                     }
                 }
-                toast("Imagen cargada");
+                if (saved) toast("Imagen cargada");
             } catch (err) {
                 toast("No se pudo cargar la imagen");
             }
             e.target.value = "";
         });
 
-        $("char-clear-img").addEventListener("click", function () {
-            if (self.charDraft) {
+        $("char-clear-img").addEventListener("click", async function () {
+            if (self.charDraft && await confirmDialog("Quitar la imagen del personaje?", "Quitar")) {
                 self.charDraft.sketch = "";
                 self.renderCharPreview();
                 self.renderCharLive();

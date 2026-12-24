@@ -280,7 +280,9 @@ function currentSong() {
     );
 }
 
+let playRequest = 0;
 function startSong(song) {
+    const request = ++playRequest;
     state.isPlaying = true;
     state.position = 0;
     state.lastSyncPosition = 0;
@@ -291,7 +293,7 @@ function startSong(song) {
         toast("Sin conexión con Spotify.");
         return false;
     }).then((ok) => {
-        if (!ok) {
+        if (!ok && request === playRequest) {
             state.isPlaying = false;
             stopPlaybackTicker();
             updatePlayButton();
@@ -732,8 +734,12 @@ function renderQueue() {
         remove.innerHTML = icon("x");
         let row;
         remove.addEventListener("click", () => {
-            if (row) row.classList.add("row-removing");
-            setTimeout(() => removeFromQueue(i), 220);
+            if (!row || row.classList.contains("row-removing")) return;
+            row.classList.add("row-removing");
+            setTimeout(() => {
+                const at = state.queue.indexOf(song);
+                if (at !== -1) removeFromQueue(at);
+            }, 220);
         });
         row = songRow(song, { onSelect: () => showSong(song, true), action: remove });
         row.style.setProperty("--i", Math.min(i, 8));
@@ -789,6 +795,7 @@ function isFavorite(id) {
 
 function toggleFavorite(song) {
     if (isFavorite(song.id)) {
+        if (song.id === state.currentId) state.extra = song; // sigue visible mientras suena
         state.favorites = state.favorites.filter((fav) => fav.id !== song.id);
     } else {
         state.favorites.push(song);
@@ -926,7 +933,9 @@ async function requestToken(body) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
         console.error("Spotify token error", res.status, data);
-        throw new Error(data.error_description || data.error || "error " + res.status);
+        const error = new Error(data.error_description || data.error || "error " + res.status);
+        error.code = data.error;
+        throw error;
     }
     saveTokens(data);
 }
@@ -955,18 +964,23 @@ async function handleAuthRedirect() {
     }
 }
 
+let refreshing = null;
 async function getToken() {
     const auth = readStorage(AUTH_KEY);
     if (!auth) return null;
     if (auth.expires_at - 60000 > Date.now()) return auth.access_token;
     if (!auth.refresh_token) return null;
-    try {
-        await requestToken({ grant_type: "refresh_token", refresh_token: auth.refresh_token });
-        return readStorage(AUTH_KEY).access_token;
-    } catch (error) {
-        writeStorage(AUTH_KEY, null);
-        return null;
+    if (!refreshing) {
+        refreshing = requestToken({ grant_type: "refresh_token", refresh_token: auth.refresh_token })
+            .then(() => (readStorage(AUTH_KEY) || {}).access_token || null)
+            .catch((error) => {
+                // solo se borra la sesión si Spotify la rechaza
+                if (error.code === "invalid_grant") writeStorage(AUTH_KEY, null);
+                return null;
+            })
+            .finally(() => (refreshing = null));
     }
+    return refreshing;
 }
 
 /* ---------- Búsqueda en Spotify con paginación ---------- */
@@ -1222,7 +1236,7 @@ const SongDetail = {
         // Ambient glow en el modal según la carátula
         Mood.palette(song).then((colors) => {
             const bg = $("sd-bg");
-            if (bg && colors) {
+            if (bg && colors && song.id === state.currentId) {
                 bg.style.setProperty("--sd-c1", colors[0]);
                 bg.style.setProperty("--sd-c2", colors[1]);
                 bg.style.setProperty("--sd-c3", colors[2]);
@@ -1519,10 +1533,10 @@ const MiniPlayer = {
 
         el.addEventListener("pointerdown", (e) => {
             // No iniciar arrastre si se tocó un botón interactivo
+            hasMoved = false;
             if (e.target.closest("button")) return;
 
             isDragging = true;
-            hasMoved = false;
             isOverTrash = false;
             startX = e.clientX;
             startY = e.clientY;
@@ -1687,4 +1701,4 @@ handleAuthRedirect().then((problem) => {
     }
     showView(); // actualiza el aviso de conexión
     Player.init();
-});
+});

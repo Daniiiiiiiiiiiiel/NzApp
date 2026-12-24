@@ -37,7 +37,7 @@ const dec = (n) => n.toFixed(1).replace(".", ",");
 /* ---------- Sonido (sintetizado) ---------- */
 let audio;
 function tono(f, dur = .08, tipo = "triangle", vol = .22, cuando = 0) {
-  if (!E.sonido) return;
+  if (Sonido.mudo()) return;
   try {
     audio = audioListo();
     if (audio.state === "suspended") audio.resume();
@@ -132,7 +132,7 @@ let abiertoEn = 0;
 function abrir() {
   E.abierto = true; abiertoEn = Date.now(); guardar();
   avisarApp({ tipo: "juego-superado" });
-  melodia([523, 659, 784, 1047, 784, 1047]);
+  Sonido.tocar("victoria");
   const a = $("app");
   for (let i = 0; i < 4; i++) setTimeout(() => chispas(a.clientWidth * (.2 + Math.random() * .6), a.clientHeight * (.2 + Math.random() * .3), 14), i * 180);
   setTimeout(premio, 900);
@@ -362,13 +362,14 @@ $("btnInfo").onclick = () => {
     elem("p", "Toca el regalo hasta dejar su vida en cero para desbloquearlo. Cada punto de daño te da una moneda para comprar mejoras. Toca seguido para subir el combo y atrapa las estrellas doradas."), dl
   ], [
     ["Seguir jugando"],
-    [E.sonido ? "Silenciar sonido" : "Activar sonido", () => { E.sonido = !E.sonido; guardar(); }, "sec"],
+    [Sonido.mudo() ? "Activar sonido" : "Silenciar sonido", Sonido.alternarMudo, "sec"],
     ["Reiniciar partida", () => ventana("¿Borrar todo tu progreso?", [elem("p", "Perderás monedas, mejoras y misiones.")], [
       ["Conservar mi partida"],
       ["Borrar y empezar de cero", reiniciar, "peligro"]
     ]), "sec"]
   ]);
 };
+Sonido.boton($("sonido"));
 $("btnSalir").onclick = () => { guardar(); avisarApp({ tipo: "salir" }); };
 
 /* ---------- Arranque ---------- */

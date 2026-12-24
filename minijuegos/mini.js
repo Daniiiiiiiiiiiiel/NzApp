@@ -12,6 +12,7 @@ const CORAZON = '<path d="M20 34C2 23 3 8 12 7c4 0 7 2 8 6 1-4 4-6 8-6 9 1 10 16
 
 function ganar() {
     enviar("juego-superado");
+    Sonido.tocar("victoria");
     setTimeout(() => {
         const capa = el("div", "win", `<div role="dialog" aria-modal="true"><h2>¡Lo lograste!</h2>
             <p>Superaste el juego. Tu regalo ya te espera en el calendario.</p>
@@ -117,6 +118,7 @@ function secuencia() {
     marcador("0 / " + RONDAS);
     ayuda("Mira el orden de las luces y repítelo");
     function sonar(f) {
+        if (Sonido.mudo()) return;
         try {
             audio = audioListo();
             const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
@@ -142,7 +144,7 @@ function secuencia() {
         b.onclick = () => {
             if (!turno) return;
             encender(i);
-            if (serie[paso] !== i) { turno = false; ayuda("Casi… mira otra vez"); setTimeout(mostrar, 900); return; }
+            if (serie[paso] !== i) { turno = false; Sonido.tocar("derrota"); ayuda("Casi… mira otra vez"); setTimeout(mostrar, 900); return; }
             if (++paso < serie.length) return;
             turno = false;
             marcador(serie.length + " / " + RONDAS);
@@ -215,6 +217,8 @@ function puzzle() {
 const JUEGOS = { memoria: ["Memoria", memoria], caramelos: ["Caramelos", () => juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar })], corazones: ["Corazones", corazones], secuencia: ["Secuencia", secuencia], puzzle: ["Puzzle", puzzle] };
 const [titulo, iniciar] = JUEGOS[new URLSearchParams(location.search).get("juego")] || JUEGOS.memoria;
 $("titulo").textContent = titulo;
+if (iniciar === JUEGOS.caramelos[1]) document.body.classList.add("caramelos");
 $("salir").onclick = () => enviar("salir");
+Sonido.boton($("sonido"));
 iniciar();
 })();

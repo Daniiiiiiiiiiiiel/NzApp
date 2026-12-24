@@ -9,15 +9,21 @@
   <title>Música</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/fonts/Baby%20Cute%20PERSONAL%20USE%20ONLY!.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/carga.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/writing.css">
   <link rel="stylesheet" href="css/calendar.css">
   <link rel="stylesheet" href="css/games.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/regalos.css">
 </head>
 
 <body>
+  <div id="carga" role="status" aria-label="Cargando">
+    <img src="assets/images/regalo1.webp" alt="">
+    <div class="carga-barra"><i></i></div>
+    <button type="button" data-sonido="" hidden>Toca para entrar</button>
+  </div>
   <div class="app">
 
     <div class="backdrop" id="backdrop-a" aria-hidden="true"></div>
@@ -758,6 +764,9 @@
 </div>
 
       <div class="games-stage" id="games-stage" hidden></div>
+  <script src="js/sonidos-datos.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/carga.js"></script>
   <script src="js/advent.js"></script>
   <script src="js/script.js"></script>
   <script src="js/writing.js"></script>

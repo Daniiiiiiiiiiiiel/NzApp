@@ -11,7 +11,8 @@
         fechaInicio: "",     // "2026-12-24" = día 1. Vacío = el día que se abre la app por primera vez
         modoPrueba: true    // true = no hay que esperar días (solo para probar)
     };
-    var KEY = "love_app.advent.v2"; // v2: ignora los datos de prueba anteriores
+    var KEY = "love_app.advent.v3"; // subir el número borra el progreso de regalos y juegos
+    var PARTIDAS = ["love_app.clicker.v2", "love_app.historia.v2", "love_app.historia.finales", "love_app.caramelos.v1"];
     var TOTAL = 5;
 
     function dayOf(date) { return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5); }
@@ -25,7 +26,11 @@
     function load() {
         try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
         if (!state || typeof state !== "object") state = {};
-        if (typeof state.start !== "number") { state.start = today(); save(); }
+        if (typeof state.start !== "number") {
+            // empezar de cero: también las partidas, o un juego ya ganado daría su regalo solo
+            try { PARTIDAS.concat("love_app.advent.v2").forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { }
+            state.start = today(); save();
+        }
         state.won = state.won || {};
         state.opened = Array.isArray(state.opened) ? state.opened : [];
     }

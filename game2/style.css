@@ -105,3 +105,4 @@ header { display: grid !important; grid-template-columns: auto 1fr auto !importa
 #ritmo { background: rgba(255, 255, 255, 0.72); padding: 3px 12px; border-radius: 999px; margin: 4px auto 0 !important; width: fit-content; text-shadow: none !important; }
 .hud-fila { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; width: 100%; }
 .hud-fila .monedas, .hud-fila #ritmo { margin: 0 !important; }
+.botones { display: flex; flex-direction: column; gap: 6px; }

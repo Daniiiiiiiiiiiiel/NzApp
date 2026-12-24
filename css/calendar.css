@@ -778,3 +778,19 @@
 .cal-gift-card[data-day="5"] .cal-gift-img { height: 15vh; max-height: 160px; }
 .cal-gift-card[data-day="3"] .cal-gift-img { height: 16vh; max-height: 145px; }
 .cal-tap-hint { margin-top: 10px; }
+
+/* ---------- Fondo de Adviento / Calendario ---------- */
+.cal-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 0;
+    background: url('../assets/images/fondo_sanrio_optimizado.webp') center / cover no-repeat;
+    pointer-events: none;
+}
+
+.cal-bg[hidden] {
+    display: none !important;
+}

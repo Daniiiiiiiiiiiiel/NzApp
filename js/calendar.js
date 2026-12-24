@@ -47,6 +47,16 @@
         tapCounts: {},
 
         init: function () {
+            var viewCal = document.getElementById("view-calendar"), appRoot = document.querySelector(".app");
+            if (viewCal && appRoot && !document.getElementById("cal-bg")) {
+                var bg = document.createElement("div");
+                bg.id = "cal-bg";
+                bg.className = "cal-bg";
+                appRoot.insertBefore(bg, appRoot.firstChild);
+                var syncBg = function () { bg.hidden = viewCal.hidden; };
+                syncBg();
+                new MutationObserver(syncBg).observe(viewCal, { attributes: true, attributeFilter: ["hidden"] });
+            }
             var self = this;
             this.renderMascot();
             this.bindEvents();
@@ -131,6 +141,9 @@
                 var status = Advent.status(d);
                 var isOpened = status === "abierto";
                 var isToday = status === "jugable" || status === "ganado";
+
+                // regalos 1 y 4 ya abiertos: suena a comer
+                if (isOpened && (d === 1 || d === 4)) card.dataset.sonido = "comer";
 
                 if (isToday) card.classList.add("is-today");
                 if (isOpened) card.classList.add("is-opened");
@@ -275,6 +288,8 @@
 
             delete this.tapCounts[day];
             Advent.open(day); // vuelve a dibujar el calendario
+            Sonido.tocar("nivel");
+            Sonido.tocar("explosion");
             var openedCard = document.querySelector('.cal-gift-card[data-day="' + day + '"]');
             if (openedCard) {
                 openedCard.classList.add("is-opening");

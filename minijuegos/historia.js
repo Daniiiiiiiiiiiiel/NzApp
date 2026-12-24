@@ -19,7 +19,7 @@ const ICONOS = [
 ];
 
 /* ---------- Sonido: voces "blabla" sintetizadas ---------- */
-let audio = null, mudo = leer("love_app.historia.mudo", false);
+let audio = null;
 function activarAudio() {
     try {
         audio = audioListo();
@@ -27,7 +27,7 @@ function activarAudio() {
     } catch (e) {}
 }
 function tono(freq, dura, { tipo = "square", vol = 0.05, fin = freq, cuando = 0, filtro = 0 } = {}) {
-    if (mudo || !audio) return;
+    if (Sonido.mudo() || !audio) return;
     const t = audio.currentTime + cuando, o = audio.createOscillator(), g = audio.createGain();
     o.type = tipo;
     o.frequency.setValueAtTime(freq, t);
@@ -264,8 +264,8 @@ function terminar(clave) {
         if (fin.gana) {
             $("escena").classList.add("beso");
             corazones(34);
-            jingle([523, 659, 784, 1047, 988, 1047]);
-        }
+            Sonido.tocar("victoria");
+        } else Sonido.tocar("derrota");
         setTimeout(() => cerrar(fin, vistos.size), fin.gana ? 2400 : 300);
     };
     cola = [...fin.lineas, { hacer: ultimo }];
@@ -301,8 +301,8 @@ function nuevaPartida() {
 }
 
 /* ---------- Controles ---------- */
-const icono = () => { $("sonido").textContent = mudo ? "🔇" : "🔊"; $("sonido").setAttribute("aria-pressed", String(!mudo)); };
-$("sonido").onclick = () => { mudo = !mudo; guardar("love_app.historia.mudo", mudo); activarAudio(); icono(); };
+Sonido.boton($("sonido"));
+$("sonido").addEventListener("click", activarAudio);
 $("salir").onclick = () => enviar("salir");
 $("info").onclick = () => {
     if ($("ayuda")) return;
@@ -336,6 +336,5 @@ $("empezar").onclick = () => {
     if (hayPartida) { estado = previo; jugarCapitulo(); } else nuevaPartida();
 };
 estado = hayPartida ? { ...previo } : { cap: 0, h: INICIO, f: INICIO, flags: {} };
-icono();
 medidor();
 })();

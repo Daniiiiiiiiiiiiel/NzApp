@@ -1687,11 +1687,6 @@
     word-break: break-word;
 }
 
-max-height: 150px;
-overflow: hidden;
-position: relative;
-}
-
 .prologue-dropcap {
     float: left;
     font-size: 38px;
