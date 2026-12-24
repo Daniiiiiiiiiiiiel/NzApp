@@ -118,7 +118,7 @@ function secuencia() {
     ayuda("Mira el orden de las luces y repítelo");
     function sonar(f) {
         try {
-            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            audio = audioListo();
             const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
             o.frequency.value = f; g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
             o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.3);
@@ -159,203 +159,6 @@ function secuencia() {
         mostrar();
     };
     tablero.append(rejilla, empezar);
-}
-
-/* ---------- 1'. Caramelos (match-3) ---------- */
-function caramelos() {
-    const COLS = 6, ROWS = 6, META = 90;
-    const FORMAS = [
-        '<img src="candy/corazon-rosa.webp" alt="Corazón rosa" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
-        '<img src="candy/chocolate-triangular.webp" alt="Chocolate triangular" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
-        '<img src="candy/bombon-redondo.webp" alt="Bombón redondo" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
-        '<img src="candy/chocolate-cuadrado.webp" alt="Chocolate cuadrado" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">',
-        '<img src="candy/estrella-blanca.webp" alt="Estrella blanca" style="width:86%;height:86%;object-fit:contain;pointer-events:none;display:block;margin:auto;">'
-    ];
-    const CORAZON_LLENO = svg(CORAZON, "#ffb6c3", "#e8879b");
-    const CORAZON_VACIO = svg(CORAZON, "none", "#c3d2dc");
-    const COMODINES = [
-        { id: "bomba", texto: "Toca un caramelo: explota el área", icon: svg('<circle cx="19" cy="22" r="13"/><path d="M26 11l4-5M28 5l3 2M30 3l2 3"/>', "#2d5068", "#2d5068") },
-        { id: "martillo", texto: "Toca un caramelo: lo elimina", icon: svg('<path d="M9 31l10-10M15 13l12 12-6 6-12-12zM26 8l6 6"/>', "#c9895a", "#2d5068") },
-        { id: "estrella", texto: "¡Tablero revuelto!", icon: svg('<path d="M20 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>', "#ffd66b", "#e8a93a") },
-        { id: "calavera", texto: "Resuelve una combinación por ti", icon: svg('<circle cx="20" cy="18" r="13"/><circle cx="14" cy="17" r="3" fill="#2d5068"/><circle cx="26" cy="17" r="3" fill="#2d5068"/><path d="M15 28h10M17 24v6M23 24v6"/>', "#fff", "#5a96b8") }
-    ];
-
-    let grid = [], vidas = 3, score = 0, sel = -1, comodin = null, bloqueado = false;
-    const usados = {};
-
-    const panel = el("div", "candy-top");
-    const vidasEl = el("div", "vidas");
-    panel.append(vidasEl);
-    const tableroInterno = el("div", "candy-board");
-    tableroInterno.style.setProperty("--cols", COLS);
-    const wild = el("div", "candy-wild");
-
-    const azarTipo = () => Math.floor(Math.random() * FORMAS.length);
-    function crear() {
-        grid = [];
-        for (let i = 0; i < ROWS * COLS; i++) {
-            let t;
-            do { t = azarTipo(); } while (
-                (i % COLS >= 2 && grid[i - 1] === t && grid[i - 2] === t) ||
-                (i >= COLS * 2 && grid[i - COLS] === t && grid[i - COLS * 2] === t)
-            );
-            grid.push(t);
-        }
-    }
-    const vecino = (a, b) => {
-        const ra = (a / COLS) | 0, ca = a % COLS, rb = (b / COLS) | 0, cb = b % COLS;
-        return Math.abs(ra - rb) + Math.abs(ca - cb) === 1;
-    };
-    function lineasEn(g) {
-        const marcadas = new Set();
-        for (let r = 0; r < ROWS; r++) {
-            let corrida = 1;
-            for (let c = 1; c <= COLS; c++) {
-                const actual = c < COLS ? g[r * COLS + c] : -1;
-                const anterior = g[r * COLS + c - 1];
-                if (actual === anterior && actual !== null) corrida++;
-                else { if (corrida >= 3) for (let k = c - corrida; k < c; k++) marcadas.add(r * COLS + k); corrida = 1; }
-            }
-        }
-        for (let c = 0; c < COLS; c++) {
-            let corrida = 1;
-            for (let r = 1; r <= ROWS; r++) {
-                const actual = r < ROWS ? g[r * COLS + c] : -1;
-                const anterior = g[(r - 1) * COLS + c];
-                if (actual === anterior && actual !== null) corrida++;
-                else { if (corrida >= 3) for (let k = r - corrida; k < r; k++) marcadas.add(k * COLS + c); corrida = 1; }
-            }
-        }
-        return marcadas;
-    }
-    function colapsar() {
-        for (let c = 0; c < COLS; c++) {
-            let libres = [];
-            for (let r = ROWS - 1; r >= 0; r--) {
-                const i = r * COLS + c;
-                if (grid[i] === null) libres.push(i);
-                else if (libres.length) { const destino = libres.shift(); grid[destino] = grid[i]; grid[i] = null; libres.push(i); }
-            }
-            libres.forEach((i) => { grid[i] = azarTipo(); });
-        }
-    }
-    function pintar() {
-        tableroInterno.innerHTML = "";
-        grid.forEach((t, i) => {
-            const b = el("button", "dulce" + (i === sel ? " sel" : ""), FORMAS[t]);
-            b.type = "button";
-            b.dataset.i = i;
-            b.setAttribute("aria-label", "Caramelo");
-            tableroInterno.append(b);
-        });
-    }
-    function refrescarVidas() {
-        vidasEl.innerHTML = "";
-        for (let i = 0; i < 3; i++) vidasEl.insertAdjacentHTML("beforeend", '<span class="vida">' + (i < vidas ? CORAZON_LLENO : CORAZON_VACIO) + "</span>");
-    }
-    const refrescarMarcador = () => marcador(score + " / " + META);
-
-    function cascada() {
-        const marcadas = lineasEn(grid);
-        if (!marcadas.size) {
-            bloqueado = false;
-            if (score >= META) { ayuda("¡Dulce victoria!"); ganar(); }
-            return;
-        }
-        score += marcadas.size * 10;
-        refrescarMarcador();
-        marcadas.forEach((i) => { grid[i] = null; });
-        pintar();
-        setTimeout(() => { colapsar(); pintar(); setTimeout(cascada, 260); }, 200);
-    }
-    function intentar(a, b) {
-        [grid[a], grid[b]] = [grid[b], grid[a]];
-        if (lineasEn(grid).size > 0) {
-            bloqueado = true; sel = -1; pintar();
-            ayuda("¡Buena combinación!");
-            setTimeout(cascada, 180);
-        } else {
-            [grid[a], grid[b]] = [grid[b], grid[a]];
-            sel = -1; pintar();
-            vidas = Math.max(0, vidas - 1);
-            refrescarVidas();
-            if (vidas === 0) {
-                ayuda("Sin intentos… ¡tablero nuevo!");
-                setTimeout(() => { crear(); vidas = 3; refrescarVidas(); pintar(); }, 500);
-            } else {
-                ayuda("Sin combinación. Intenta otra vez");
-            }
-        }
-    }
-    function resolverDesde(i, j) {
-        [grid[i], grid[j]] = [grid[j], grid[i]];
-        bloqueado = true; sel = -1; pintar();
-        ayuda("¡Buena combinación!");
-        setTimeout(cascada, 180);
-    }
-    function usarComodin(id, i) {
-        bloqueado = true;
-        if (id === "bomba") {
-            const r = (i / COLS) | 0, c = i % COLS;
-            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-                const rr = r + dr, cc = c + dc;
-                if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) grid[rr * COLS + cc] = null;
-            }
-            score += 45;
-        } else {
-            grid[i] = null;
-            score += 10;
-        }
-        refrescarMarcador();
-        pintar();
-        setTimeout(() => { colapsar(); pintar(); setTimeout(cascada, 260); }, 200);
-    }
-
-    COMODINES.forEach((cw) => {
-        const b = el("button", "candy-com", cw.icon);
-        b.type = "button";
-        b.setAttribute("aria-label", cw.id);
-        b.onclick = () => {
-            if (usados[cw.id] || bloqueado) return;
-            usados[cw.id] = true; b.classList.add("gastado");
-            if (cw.id === "estrella") { crear(); sel = -1; pintar(); ayuda(cw.texto); return; }
-            if (cw.id === "calavera") {
-                for (let i = 0; i < grid.length; i++) {
-                    const vecinos = [i + 1, i + COLS].filter((j) => j < grid.length && !(j === i + 1 && j % COLS === 0));
-                    for (const j of vecinos) {
-                        [grid[i], grid[j]] = [grid[j], grid[i]];
-                        const ok = lineasEn(grid).size > 0;
-                        [grid[i], grid[j]] = [grid[j], grid[i]];
-                        if (ok) { resolverDesde(i, j); return; }
-                    }
-                }
-                ayuda("No encontré ninguna combinación");
-                return;
-            }
-            ayuda(cw.texto);
-            comodin = cw.id;
-        };
-        wild.append(b);
-    });
-
-    ayuda("Combina 3 o más iguales. Si te atoras, usa un comodín");
-    refrescarMarcador();
-    crear();
-    refrescarVidas();
-    pintar();
-
-    tableroInterno.addEventListener("click", (e) => {
-        const btn = e.target.closest(".dulce");
-        if (!btn || bloqueado) return;
-        const i = +btn.dataset.i;
-        if (comodin) { usarComodin(comodin, i); comodin = null; return; }
-        if (sel === -1) { sel = i; pintar(); return; }
-        if (sel === i) { sel = -1; pintar(); return; }
-        if (vecino(sel, i)) intentar(sel, i);
-        else { sel = i; pintar(); }
-    });
-
-    tablero.append(panel, tableroInterno, wild);
 }
 
 /* ---------- 5. Rompecabezas ---------- */
@@ -409,7 +212,7 @@ function puzzle() {
     tablero.append(marco, ver);
 }
 
-const JUEGOS = { memoria: ["Memoria", memoria], caramelos: ["Caramelos", caramelos], corazones: ["Corazones", corazones], secuencia: ["Secuencia", secuencia], puzzle: ["Puzzle", puzzle] };
+const JUEGOS = { memoria: ["Memoria", memoria], caramelos: ["Caramelos", () => juegoCaramelos({ tablero, el, svg, CORAZON, marcador, ayuda, ganar })], corazones: ["Corazones", corazones], secuencia: ["Secuencia", secuencia], puzzle: ["Puzzle", puzzle] };
 const [titulo, iniciar] = JUEGOS[new URLSearchParams(location.search).get("juego")] || JUEGOS.memoria;
 $("titulo").textContent = titulo;
 $("salir").onclick = () => enviar("salir");

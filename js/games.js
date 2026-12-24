@@ -36,15 +36,17 @@
     var $ = function (id) { return document.getElementById(id); };
     var locked = function (s) { return s === "espera" || s === "cadena"; };
 
-    function firstPending() {
-        for (var i = 0; i < GAMES.length; i++) {
-            var s = Advent.status(i + 1);
-            if (s !== "ganado" && s !== "abierto") return i;
-        }
-        return GAMES.length - 1;
-    }
-
     function build() {
+        var viewJuegos = $("view-juegos"), appRoot = document.querySelector(".app");
+        if (viewJuegos && appRoot && !$("games-bg")) {
+            var bg = document.createElement("div");
+            bg.id = "games-bg";
+            bg.className = "games-bg";
+            appRoot.insertBefore(bg, appRoot.firstChild);
+            var syncBg = function () { bg.hidden = viewJuegos.hidden; };
+            syncBg();
+            new MutationObserver(syncBg).observe(viewJuegos, { attributes: true, attributeFilter: ["hidden"] });
+        }
         $("games-root").innerHTML =
             '<div class="game-head"><div class="game-logo" id="game-logo"></div><h2 id="game-name"></h2><p id="game-hint" aria-live="polite"></p></div>' +
             '<div class="game-stage-row">' +
@@ -134,7 +136,7 @@
 
     root.Games = {
         enter: function () {
-            scrollToGame(firstPending(), false);
+            scrollToGame(0, false);
             clearInterval(timer);
             timer = setInterval(paint, 30000); // cuenta regresiva
         },

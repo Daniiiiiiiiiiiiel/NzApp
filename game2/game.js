@@ -39,7 +39,7 @@ let audio;
 function tono(f, dur = .08, tipo = "triangle", vol = .22, cuando = 0) {
   if (!E.sonido) return;
   try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio = audioListo();
     if (audio.state === "suspended") audio.resume();
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + cuando;
     o.type = tipo; o.frequency.setValueAtTime(f, t);

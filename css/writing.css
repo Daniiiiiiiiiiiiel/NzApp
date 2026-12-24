@@ -30,12 +30,8 @@
     opacity: 1;
 }
 
-/* velo claro para que el texto siempre se lea */
 .backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(rgba(238, 247, 253, 0.5), rgba(238, 247, 253, 0.72));
+    content: none;
 }
 
 /* ---------- BotÃ³n redondo del encabezado (+) ---------- */
@@ -142,20 +138,9 @@
     transform: scale(0.97);
 }
 
-/* Pliegue del lomo y reflejo editorial de libro encuadernado */
+/* Pliegue del lomo sutil sin velo blanco */
 .book-cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(90deg,
-            rgba(255, 255, 255, 0.45) 0%,
-            rgba(0, 0, 0, 0.22) 2.5%,
-            rgba(255, 255, 255, 0.18) 5%,
-            rgba(255, 255, 255, 0) 12%,
-            rgba(0, 0, 0, 0.03) 92%,
-            rgba(0, 0, 0, 0.16) 100%);
-    mix-blend-mode: overlay;
+    content: none;
 }
 
 .book-cover img {
@@ -1701,9 +1686,10 @@
     overflow-wrap: anywhere;
     word-break: break-word;
 }
-    max-height: 150px;
-    overflow: hidden;
-    position: relative;
+
+max-height: 150px;
+overflow: hidden;
+position: relative;
 }
 
 .prologue-dropcap {
@@ -3187,4 +3173,4 @@
 
 .bk-backcover::after {
     background: linear-gradient(270deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.14) 4%, rgba(0, 0, 0, 0) 10%);
-}
+}

@@ -11,7 +11,8 @@
     font-style: normal;
     font-display: swap;
     /* Solo caracteres alfanuméricos básicos y espacio: evita glifos de alerta/watermark en comas, tildes y símbolos */
-    unicode-range: U+0020, U+0041-005A, U+0061-007A; /* sin números: la fuente gratis los cambia por marcas de agua */
+    unicode-range: U+0020, U+0041-005A, U+0061-007A;
+    /* sin números: la fuente gratis los cambia por marcas de agua */
 }
 
 :root {
@@ -193,7 +194,8 @@ input:focus-visible {
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 12px;
+    margin-bottom: -92px;
+    padding-bottom: 104px;
 }
 
 .row {
@@ -1886,4 +1888,4 @@ input:focus-visible {
         opacity: 1;
         transform: translateY(0);
     }
-}
+}

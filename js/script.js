@@ -1101,7 +1101,8 @@ function showView() {
     const onJuegos = state.section === "juegos";
     if ($("view-calendar")) $("view-calendar").hidden = !onCalendar;
     if ($("view-juegos")) $("view-juegos").hidden = !onJuegos;
-    $("view-soon").hidden = onHome || onWriting || onCalendar || onJuegos;
+    $("view-regalos").hidden = state.section !== "regalos";
+    $("view-soon").hidden = state.section === "regalos" || onHome || onWriting || onCalendar || onJuegos;
     $("search-form").hidden = !(onHome || onWriting);
     $("add-book-btn").hidden = !onWriting;
     $("home-login").hidden = !!readStorage(AUTH_KEY);
@@ -1146,6 +1147,7 @@ function goTo(section) {
 
     updateHeaderColor();
     showView();
+    if (section === "regalos") window.Regalos.enter();
     if (window.Games) {
         if (section === "juegos") window.Games.enter();
         else if (previous === "juegos") window.Games.leave();

@@ -22,7 +22,7 @@ const ICONOS = [
 let audio = null, mudo = leer("love_app.historia.mudo", false);
 function activarAudio() {
     try {
-        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        audio = audioListo();
         if (audio.state === "suspended") audio.resume();
     } catch (e) {}
 }
